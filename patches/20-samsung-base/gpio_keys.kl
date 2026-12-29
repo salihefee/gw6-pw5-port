@@ -1,0 +1,2 @@
+# SM-R930 bottom button (gpio_keys, KEY_APPSELECT) acts as the Pixel side button
+key 580   STEM_PRIMARY

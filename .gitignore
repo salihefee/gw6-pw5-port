@@ -7,6 +7,9 @@
 !/README.md
 !/THIRD_PARTY.md
 !/LICENSE
+!/engine/
+!/targets/
+!/patches/
 !/docs/
 /docs/*
 !/docs/BUILD_SYSTEM_DESIGN.md
@@ -106,6 +109,11 @@
 !/tests/
 /tests/*
 !/tests/run_public.sh
+!/tests/bt_test/
+/tests/bt_test/*
+!/tests/bt_test/src/
+/tests/bt_test/src/*
+!/tests/bt_test/src/shim.c
 !/tests/nfc_test/
 /tests/nfc_test/*
 !/tests/nfc_test/AndroidManifest.xml

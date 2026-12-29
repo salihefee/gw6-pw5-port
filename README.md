@@ -3,9 +3,9 @@
 An experimental port of Google's Pixel Watch 5 system (Wear OS, Android 17) to the 40 mm Bluetooth Galaxy Watch 6 (SM-R930, `s5e5515`).
 Pixel's `system`, `system_ext` and `product` run on Samsung's kernel and `vendor`. Small programs and libraries in this repository translate between the two.
 
-> **State: works on one watch, in daily use. You cannot build an image from this repository yet.**
-> The scripts for the current version start from earlier finished images, not from the original firmware. A build from scratch is
-> the next step: [docs/BUILD_SYSTEM_DESIGN.md](docs/BUILD_SYSTEM_DESIGN.md).
+> **State: works on one watch, in daily use. This repository alone is not enough to build an image.**
+> The build system makes all images from the original firmware with one command, but you must supply the firmware and a few more files:
+> [Building](#building). Images made this way match the ones made the old way file by file, but have not been started on a watch yet.
 
 Not affiliated with or endorsed by Google, Samsung or Fitbit. Their names are used only to say what this works with.
 
@@ -34,11 +34,33 @@ heart rate, steps, sleep and night blood oxygen. Not checked or incomplete: work
 | `src/devstate`, `src/sensor_xlate`, `src/hr_keep` | touch chip state, tilt sensor translation, wrist detector |
 | `src/bt_offload` | Bluetooth audio through Samsung's audio chip |
 | `src/clockfix`, `src/gps_fix`, `src/data_fix`, `build/tools/dexpatch` | small patches applied to files you supply yourself |
-| `build/scripts_v16`, `build/add/v16fix` | build and check scripts of the current version, start scripts, properties |
+| `engine` | the build system: `build.py` makes the images, `compare.py` compares two builds file by file |
+| `targets/r930` | this watch: checksums of the original firmware, partitions, boot image |
+| `patches` | the changes to the firmware, one folder per topic |
+| `build/add/v16fix` | start scripts and properties the patches install |
+| `build/scripts_v16` | the old build and check scripts (from the images of the version before) |
 | `build/tools` | wireless flasher for Samsung's download mode, root shell client, SELinux policy compile check |
 | `tests` | test programs for the watch and `run_public.sh` |
 
 Notes such as "HANDOFF 34.16" in comments point to a private work log that is not published.
+
+## Building
+
+    python3 -I engine/build.py r930 <new dir>
+
+Makes `system`, `system_ext`, `product`, `odm`, `super`, `vendor_boot` and the `vbmeta` images in about 30 seconds, and the same input gives the same
+images. It never flashes anything and does not make a package for the flasher. It stops if an original has another checksum, if a text or byte to be
+changed is not where it should be, or if an image differs from the originals in anything a patch does not declare.
+
+You need:
+
+- **The firmware, from its makers.** Which files, where they lie and their checksums: `targets/r930/target.toml`. The images also have to be unpacked
+  into `firmware/pixel5/x` and `firmware/samsung/x`, one folder per partition. There is no script for that yet.
+- **Three files that are not published** because they hold Samsung's values or are ready-made: `src/ovl14/R930fw.apk` and `R930net.apk` (small resource
+  overlays) and `src/bright/display_id_4633128672291735937.xml` (brightness curve).
+- **Your own secrets for the debug parts** in `build/add`: `wpa.conf`, `shell_token`, `adb_keys`. The debug parts are always built in; there is no switch yet.
+- **Tools:** Python 3.11 or newer, Java, the Android SDK build tools 36, a platform and NDK 28, smali and baksmali, e2fsprogs, erofs-utils, patchelf, lz4,
+  mkbootimg, lpmake.
 
 ## Code format
 

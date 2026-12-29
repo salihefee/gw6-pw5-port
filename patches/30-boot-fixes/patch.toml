@@ -1,0 +1,104 @@
+name = "Starting up on this watch"
+why = "Settings of Pixel's system that assume Pixel's hardware, and the files our start script puts over Samsung's."
+remove = [
+  "system:/system/framework/oat/arm/wear-service.odex",
+  "system:/system/framework/oat/arm/wear-service.vdex",
+  "system:/system/framework/oat/arm/wear-service.art",
+]
+
+[[dir]]
+to = "system:/system/etc/r930"
+
+# two cores instead of four, Samsung's name of the media profiles; adb over Wi-Fi is part of the debug kit
+[[file]]
+to = "system:/system/build.prop"
+from = "orig:"
+[file.set]
+"media.settings.xml" = "/vendor/etc/media_profiles_V1_0.xml"
+"apexd.config.boot_activation.threads" = "2"
+"dalvik.vm.boot-dex2oat-cpu-set" = "0,1"
+"dalvik.vm.boot-dex2oat-threads" = "2"
+"dalvik.vm.dex2oat-cpu-set" = "1"
+"dalvik.vm.dex2oat-threads" = "1"
+"ro.control_privapp_permissions" = "log"
+"ro.khungtask.enable" = "false"
+"persist.sys.usb.config" = "adb"
+"persist.adb.tcp.port" = "5555"
+"persist.sys.disable_rescue" = "true"
+
+# /data is mounted without encryption
+[[file]]
+to = "system:/system/etc/r930/fstab.s5e5515"
+from = "samsung:vendor/etc/fstab.s5e5515"
+sha256 = "168f35d45d6dfb2d52b34079919aed6ab8707ebb02a6144e86e4282abd6d0913"
+label = "vendor_configs_file"
+replace = [
+  [
+    ",checkpoint=fs",
+    "",
+    1,
+  ],
+  [
+    ",fileencryption=aes-256-xts:aes-256-cts:v2",
+    "",
+    1,
+  ],
+  [
+    ",keydirectory=/metadata/vold/metadata_encryption",
+    "",
+    1,
+  ],
+]
+
+# one entry has a signature Pixel's system refuses
+[[file]]
+to = "system:/system/etc/r930/vendor_mac_permissions.xml"
+from = "samsung:vendor/etc/selinux/vendor_mac_permissions.xml"
+sha256 = "770bb9157e72376bff3b3ff7739cfa4b0db2bb2f824998779b966615767012ac"
+label = "vendor_configs_file"
+regex = [
+  [
+    '<signer signature="[0-9a-f]+"><allow-all/><package name="com\.att\.iqi">.*?</signer>',
+    '',
+    1,
+  ],
+]
+
+[[file]]
+to = "system:/system/etc/r930fix.sh"
+from = "repo:build/add/v16fix/r930fix.sh"
+
+[[file]]
+to = "system:/system/etc/init/r930fix.rc"
+from = "repo:build/add/v16fix/r930fix.rc"
+
+[[file]]
+to = "product:/etc/build_s5e5515.prop"
+from = "repo:build/add/v16fix/build_s5e5515.prop"
+
+# Raise to talk restarts this watch
+[[file]]
+to = "product:/etc/permissions/privapp-permissions-pdms.xml"
+from = "orig:"
+replace = [
+  [
+    '    <permission name="com.google.wear.permission.READ_SOS_MODE" />',
+    """    <!-- SM-R930 port: without it Pixel's device service reports Raise to talk as not supported; the feature restarts this watch. Only other use: satellite SOS -->
+    <deny-permission name="com.google.wear.permission.READ_SOS_MODE" />""",
+    1,
+  ],
+]
+
+[[file]]
+to = "product:/etc/sysconfig/disabled-in-btwifi-sku.xml"
+from = "pixel:product/etc/sysconfig/sku_G1XJ6/disabled-in-btwifi-sku.xml"
+sha256 = "ada0b96667e1cfa8f02ef6747ba150006984cb22aa960e06e06b326eba7ef298"
+
+[[file]]
+to = "product:/etc/sysconfig/disabled-in-btwifi-sku-kidsmode.xml"
+from = "pixel:product/etc/sysconfig/sku_G1XJ6/disabled-in-btwifi-sku-kidsmode.xml"
+sha256 = "ce3ea0873fd4f079712fecce365a958f69a185c1967deab454af15aba9bb9ad6"
+
+[[file]]
+to = "product:/etc/sysconfig/r930-hide.xml"
+from = "repo:build/add/v16fix/r930-hide.xml"

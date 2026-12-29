@@ -1,0 +1,20 @@
+name = "Apps for hardware this watch does not have"
+why = "Mobile network, satellite and operator services (the SM-R930 has no modem), and the wake word trainers for Qualcomm's sound chip."
+remove = [
+  "system_ext:/app/NtnSatApp",
+  "system_ext:/app/imssettings",
+  "system_ext:/priv-app/PixelSatelliteService",
+  "system_ext:/priv-app/QtiTelephonyWear",
+  "system_ext:/priv-app/ims",
+  "product:/app/ConferenceDialer",
+  "product:/priv-app/CarrierMetrics",
+  "product:/priv-app/CarrierSettingsGwear",
+  "product:/priv-app/ConnMO",
+  "product:/priv-app/DCMO",
+  "product:/priv-app/DMService",
+  "product:/priv-app/DiagMon",
+  "product:/priv-app/HotwordEnrollmentOKGoogleHEXAGON_WIDEBAND",
+  "product:/priv-app/HotwordEnrollmentXGoogleHEXAGON_WIDEBAND",
+  "product:/priv-app/OemDmTrigger",
+  "product:/priv-app/SatelliteGateway-Wear-v99582500",
+]

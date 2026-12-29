@@ -1,4 +1,4 @@
-# Build system design (draft, nothing built yet)
+# Build system design (step 1 built and compared, 2026-12-29)
 
 ## Recommendation (2026-12-29): a framework with one supported target
 
@@ -30,12 +30,27 @@ Patches for one watch only carry `target=r930` in their `patch.conf`. No second 
 1. Build v16 from the original firmware with the new engine and compare it file by file with the v16 made the old way. No change on the watch.
 2. Move `src/` to `components/` and drop the version scripts, once the comparison is clean.
 3. Make the debug kit a switch, and a build without it the default for everybody else.
-4. Then publish a "how to build it yourself".
+4. Then publish a complete "how to build it yourself" (the README has a first version).
+
+### Step 1: result (2026-12-29)
+
+`python3 -I engine/build.py r930 <new dir>` makes all images from the original firmware in about 30 seconds. `engine/compare.py <old> <new>` compares two builds.
+
+- **Compared with v16 made the old way** (`build/ref16`, from the v15 images and the current v16 files): 5,265 entries in system, system_ext, product and odm; no file missing or extra; owner, mode and label equal everywhere. `vendor`, `vbmeta` and `vbmeta_system` are identical.
+- **Differences, all explained:**
+  - Only comments and blank lines: `build.prop` (372 properties, same values and order), `fstab.s5e5515`, `hwservicemanager.rc`, `system_ext_sepolicy.cil`.
+  - `wear-service.jar`: 2,368 classes with equal content; only the order inside the file differs (next point).
+  - `libr930hash.so`: the same source, now built with the NDK compiler. Built with the laptop's compiler, its machine code equals the old file.
+  - `vendor_boot`: all files in it are equal; 4 bytes differ in the case of hex digits in the archive headers, so the compressed part is 5 bytes shorter.
+- **Repeatable:** two builds give the same checksum for every image. Needed: fixed times, and `smali -j 1` in `src/power/aod/build.py` (with several threads the order in the jar was random).
+- **Stops on bad input:** nine cases tested (wrong original, two patches writing one file, missing folder, no label rule, nothing to remove, wrong or missing checksum, text not found, unknown key).
+- **Origins now known for every file.** Two were in no script before: Pixel's `audio.bluetooth.default.so` and `libbluetooth_audio_session_aidl.so` with `patchelf --add-needed libr930hash.so`.
+- **Still open:** the two overlay APKs are taken ready-made (signed with a test key; their power profile holds Samsung's values); the brightness file is taken ready-made; `r930.cil` and `build.prop` mix debug and normal parts (step 3); the policy is not compiled by the engine (its rules equal the checked ones); no Odin package. The comparison shows equal files, not that this build was started on a watch.
 
 ### Found while preparing the repository
 
-- Building `wear-service.jar` twice from the same source gives different checksums (the same classes and code, a few hundred bytes differ). Must be made repeatable first.
-- Files that are Google's or Samsung's with a small change (`privapp-permissions-pdms.xml`, `system_ext_sepolicy.cil`, `fstab.s5e5515`, `vendor_mac_permissions.xml`, audio policy) must become "take the original and change this", because the files can't be published.
+- Building `wear-service.jar` twice from the same source gave different checksums. Solved in step 1.
+- Files that are Google's or Samsung's with a small change (`privapp-permissions-pdms.xml`, `system_ext_sepolicy.cil`, `fstab.s5e5515`, `vendor_mac_permissions.xml`, audio policy) must become "take the original and change this", because the files can't be published. Done in `patches/`.
 
 The earlier design follows. Where it differs, the text above counts.
 

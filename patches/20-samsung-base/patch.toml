@@ -1,0 +1,93 @@
+name = "What Samsung's vendor partition expects from the system"
+why = "Mount points, features, the old service manager and names of Samsung's drivers; security rules for our additions."
+
+[[dir]]
+to = "system:/efs"
+
+[[dir]]
+to = "system:/lib"
+label = "rootfs"
+
+[[dir]]
+to = "system:/lib/modules"
+label = "rootfs"
+
+[[dir]]
+to = "system:/omr"
+label = "rootfs"
+
+[[dir]]
+to = "system:/optics"
+label = "rootfs"
+
+[[dir]]
+to = "system:/prism"
+label = "rootfs"
+
+[[file]]
+to = "system:/system/etc/permissions/android.hardware.audio.output.prebuilt.xml"
+from = "samsung:system/system/etc/permissions/android.hardware.audio.output.xml"
+sha256 = "c9600a9b54710a3766e94cdf220b80f4ff02f6b14477084320ca14dc9eac8504"
+
+[[file]]
+to = "system:/system/etc/permissions/android.hardware.screen.portrait.xml"
+from = "samsung:system/system/etc/permissions/android.hardware.screen.portrait.xml"
+sha256 = "05ba476cfb3c514c22e6e462937faa40e3401948e292f361a07daec858d0d790"
+
+[[file]]
+to = "system:/system/etc/permissions/android.software.backup.prebuilt.xml"
+from = "samsung:system/system/etc/permissions/android.software.backup.xml"
+sha256 = "763dbc428eeb816c59d1c00f6c0d7379f6aa0c45f5eb32ebe3eb24f44aadb739"
+
+[[file]]
+to = "system:/system/etc/permissions/android.software.device_admin.prebuilt.xml"
+from = "samsung:system/system/etc/permissions/android.software.device_admin.xml"
+sha256 = "d6ed4f27ddecc19a8e8092886aa9a0713f9b2c69519f3405fbb773b9675fe880"
+
+[[file]]
+to = "system:/system/etc/permissions/android.software.sip.voip.xml"
+from = "samsung:system/system/etc/permissions/android.software.sip.voip.xml"
+sha256 = "04c279b39e0c7c00c5a5de76cf2a23afb36dd1188c60322e9f8362ae9287ebd9"
+
+[[file]]
+to = "system:/system/etc/permissions/wearable_core_hardware.xml"
+from = "samsung:system/system/etc/permissions/wearable_core_hardware.xml"
+sha256 = "5dd2e5213f6bc4985657becd4befac5ff7641c5121c447712506ae7898665a24"
+
+# buttons, bezel and touch
+[[file]]
+to = "system:/system/usr/idc/detent_bezel.idc"
+from = "samsung:system/system/usr/idc/detent_bezel.idc"
+sha256 = "e622c010827cefa87f9712d5b8638e105ee9ed3cb1d82973545b62c887177cda"
+
+[[file]]
+to = "system:/system/usr/idc/sec_touchscreen.idc"
+from = "samsung:system/system/usr/idc/sec_touchscreen.idc"
+sha256 = "0022292223548b48757a241dd8ab6609df7aec1c080a85f970b98799caf1af1e"
+
+[[file]]
+to = "system:/system/usr/keylayout/gpio_keys.kl"
+from = "patch:gpio_keys.kl"
+
+# Samsung's drivers wait for the old service manager; it must not reboot the watch when it stops
+[[file]]
+to = "system_ext:/bin/hwservicemanager"
+from = "samsung:system/system/system_ext/bin/hwservicemanager"
+sha256 = "993f231e5ba2a67ae524eeb4338cdbc52079885b7a3f7b04c41a9b6abbd69121"
+mode = "755"
+gid = 2000
+
+[[file]]
+to = "system_ext:/etc/init/hwservicemanager.rc"
+from = "samsung:system/system/system_ext/etc/init/hwservicemanager.rc"
+sha256 = "db0ca2fef8885e0a187d9a26774bdda6e46295ba18bb057e0bd4d7e579612546"
+replace = [["    critical\n", "", 1]]
+
+[[file]]
+to = "system_ext:/etc/vintf/compatibility_matrix_samsung_r930.xml"
+from = "patch:compatibility_matrix_samsung_r930.xml"
+
+[[file]]
+to = "system_ext:/etc/selinux/system_ext_sepolicy.cil"
+from = "orig:"
+append = "repo:src/sepolicy/r930.cil"

@@ -1,0 +1,186 @@
+name = "Health, light, location and clock"
+why = "Our translators between Pixel's system and Samsung's hardware."
+
+# our own programs
+[[build]]
+run = [
+  "${CC}",
+  "-O2",
+  "-Wall",
+  "-Wextra",
+  "-Wno-unused-parameter",
+  "-s",
+  "-o",
+  "${OUT}/r930hrkeep",
+  "src/hr_keep/hrkeep.c",
+  "-landroid",
+  "-llog",
+]
+
+[[build]]
+run = [
+  "${CC}",
+  "-O2",
+  "-Wall",
+  "-Wextra",
+  "-Wno-unused-parameter",
+  "-s",
+  "-o",
+  "${OUT}/r930night",
+  "src/bridge/auto/r930night.c",
+  "-lbinder_ndk",
+]
+
+[[build]]
+run = [
+  "${CC}",
+  "-O2",
+  "-Wall",
+  "-Wextra",
+  "-Wno-unused-parameter",
+  "-s",
+  "-o",
+  "${OUT}/r930touch",
+  "src/devstate/r930touch.c",
+  "-llog",
+]
+
+# watch service: Samsung's display driver numbers its calls differently; then our health classes
+[[build]]
+run = [
+  "python3",
+  "-I",
+  "build/tools/dexpatch/fix_displayoffload.py",
+  "${PIXEL}/system/system/framework/wear-service.jar",
+  "${OUT}/ws0.jar",
+  "${DEXDUMP}",
+]
+
+[[build]]
+run = [
+  "python3",
+  "-I",
+  "src/power/aod/build.py",
+  "${OUT}/ws0.jar",
+  "${OUT}/wear-service.jar",
+  "${OUT}/ws",
+]
+
+# sensors: translator between Samsung's sensor driver and Pixel's types
+[[build]]
+run = [
+  "${CC}",
+  "-O2",
+  "-Wall",
+  "-Wextra",
+  "-Werror",
+  "-fvisibility=hidden",
+  "-shared",
+  "-s",
+  "-o",
+  "${OUT}/sensors.r930.so",
+  "src/sensor_xlate/src/xlate.c",
+  "-Wl,-soname,sensors.r930.so",
+  "-Wl,-z,defs",
+  "-llog",
+  "-ldl",
+]
+
+[[file]]
+to = "system:/system/bin/r930hrkeep"
+from = "out:r930hrkeep"
+mode = "755"
+
+[[file]]
+to = "system:/system/bin/r930night"
+from = "out:r930night"
+mode = "755"
+
+[[file]]
+to = "system:/system/bin/r930touch"
+from = "out:r930touch"
+mode = "755"
+
+[[file]]
+to = "system:/system/framework/wear-service.jar"
+from = "out:wear-service.jar"
+
+[[dir]]
+to = "odm:/lib"
+
+[[dir]]
+to = "odm:/etc/r930"
+
+[[dir]]
+to = "odm:/etc/vintf"
+
+[[dir]]
+to = "odm:/etc/vintf/manifest"
+
+[[dir]]
+to = "odm:/etc/permissions"
+
+[[file]]
+to = "odm:/lib/sensors.r930.so"
+from = "out:sensors.r930.so"
+
+[[file]]
+to = "odm:/etc/r930/hals.conf"
+from = "repo:src/sensor_xlate/odm/etc/r930/hals.conf"
+
+# automatic bedtime: the sensor hub service that wear-service.jar provides
+[[file]]
+to = "odm:/etc/vintf/manifest/r930_contexthub.xml"
+from = "repo:src/bridge/hub/odm/etc/vintf/manifest/r930_contexthub.xml"
+
+[[file]]
+to = "odm:/etc/permissions/android.hardware.context_hub.xml"
+from = "repo:src/bridge/hub/odm/etc/permissions/android.hardware.context_hub.xml"
+
+# location: always the watch's own clock (src/gps_fix/patch.py)
+[[file]]
+to = "system:/system/etc/r930/gnss.so"
+from = "samsung:vendor/lib/hw/android.hardware.gnss@2.1-impl.so"
+sha256 = "686adf23e354c893a307f567f5f1a2ba5cf14f9ba1c969db3e71b9778ee253de"
+label = "vendor_file"
+bytes = [[0x649c4, "0300001a", "0c0000ea"]]
+
+# light: Android 0-255 to the panel's 0-599 (src/bright/p.s)
+[[file]]
+to = "system:/system/etc/r930/lights"
+from = "samsung:vendor/bin/hw/android.hardware.lights-service.samsung"
+sha256 = "6496f478c81d1be8942b8d0dbed21a542c34cf567b77cd8448cc754e0f408cd0"
+mode = "755"
+gid = 2000
+label = "hal_light_default_exec"
+bytes = [
+  [
+    0x2aa2,
+    "c4f3072096211d2201fb00f0e1b211fb0200c4f307414d2211fb02004fea1024",
+    "e4b2d42c03d9d43ce400ff3405e0ff2044436a34d420b4fbf0f400bf00bf00bf",
+  ],
+]
+
+[[dir]]
+to = "product:/etc/displayconfig"
+
+[[file]]
+to = "product:/etc/displayconfig/display_id_4633128672291735937.xml"
+from = "repo:src/bright/display_id_4633128672291735937.xml"
+
+# the clock was one minute behind when dimmed (src/clockfix/patch.py)
+[[file]]
+to = "system_ext:/lib/libpele.google.so"
+from = "orig:"
+bytes = [[0x1adb22, "4ff47a72", "4ff00102"], [0x1adb40, "4ff47a72", "4ff00102"]]
+
+# settings Pixel keeps in its vendor partition: power profile, wake on unplugging, network change
+[[file]]
+to = "product:/overlay/R930fw.apk"
+from = "repo:src/ovl14/R930fw.apk"
+sha256 = "f6ac65da78827b7e1d7dc618496bc9a85d049ccc16e220c24d56d1eb174c31e5"
+
+[[file]]
+to = "product:/overlay/R930net.apk"
+from = "repo:src/ovl14/R930net.apk"
+sha256 = "17202f9225d05db3aa7cf3d5c3ae74dd793bf260b4dad6348c2df122f98e6156"

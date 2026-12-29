@@ -1,0 +1,39 @@
+name = "Charging screen while switched off"
+why = "Samsung's own program and pictures; Pixel's needs Qualcomm's hardware."
+
+[[file]]
+to = "system:/system/bin/lpm"
+from = "samsung:system/system/bin/lpm"
+sha256 = "311f65df2f959351d4e266c3d9b005831d1e70c8551abc6f30de7a60c116fb47"
+mode = "755"
+gid = 2000
+label = "lpm_exec"
+
+[[file]]
+to = "system:/system/lib/libsuspend.so"
+from = "samsung:system/system/lib/libsuspend.so"
+sha256 = "c844806abaf907d0695881bbfb613496ed21ec75642c3baf38ca17ca571de6df"
+
+[[file]]
+to = "system:/system/lib/libmaet.so"
+from = "samsung:system/system/lib/libmaet.so"
+sha256 = "d059fd8be704e96c8af11cfe54312625f24421da571566875959d2827340e21d"
+
+[[file]]
+to = "system:/system/lib/libsxqk_skia.so"
+from = "samsung:system/system/lib/libsxqk_skia.so"
+sha256 = "d2d2cda0df0a334847c6def7b7cabe76e56bc7452055a40e82cd48d8fd65b456"
+
+[[file]]
+to = "system:/system/media"
+from = "samsung:system/system/media/*.spi"
+sha256 = "6a3dd92cbdbcb13ebdc362a148f633f6a0e7aba0737baaa5dd3050ca02a0f287"
+
+[[file]]
+to = "system:/system/media/lcd_density.txt"
+from = "samsung:system/system/media/lcd_density.txt"
+sha256 = "00016e3e0ec4e291d82da3f384c295f018ea19a2bc7e680eee2b42cdf5182d81"
+
+[[file]]
+to = "system:/system/etc/init/r930lpm.rc"
+from = "repo:build/add/v16fix/r930lpm.rc"

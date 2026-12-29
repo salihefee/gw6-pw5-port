@@ -1,0 +1,181 @@
+name = "Bluetooth audio through Samsung's sound chip"
+why = "Pixel's Bluetooth talks to the standard audio service; Samsung's driver has its own. Both run side by side (docs: src/bt_offload/src/wrap.c)."
+
+# two of Pixel's libraries need a function that Samsung's vendor C++ library does not have; libr930hash.so provides it
+[[build]]
+run = [
+  "cp",
+  "${PIXEL}/vendor/lib/hw/audio.bluetooth.default.so",
+  "${PIXEL}/vendor/lib/libbluetooth_audio_session_aidl.so",
+  "${OUT}",
+]
+
+[[build]]
+run = [
+  "patchelf",
+  "--add-needed",
+  "libr930hash.so",
+  "${OUT}/audio.bluetooth.default.so",
+]
+
+[[build]]
+run = [
+  "patchelf",
+  "--add-needed",
+  "libr930hash.so",
+  "${OUT}/libbluetooth_audio_session_aidl.so",
+]
+
+[[build]]
+run = [
+  "${CC}",
+  "-O2",
+  "-mthumb",
+  "-fno-builtin",
+  "-nostdlib",
+  "-shared",
+  "-s",
+  "-Wl,-soname,libr930hash.so",
+  "-Wl,-z,now",
+  "-o",
+  "${OUT}/libr930hash.so",
+  "tests/bt_test/src/shim.c",
+]
+
+[[build]]
+run = [
+  "${CC}",
+  "-O2",
+  "-Wall",
+  "-Wextra",
+  "-Werror",
+  "-fvisibility=hidden",
+  "-shared",
+  "-s",
+  "-o",
+  "${OUT}/vendor.samsung.hardware.bluetooth.audio-impl.so",
+  "src/bt_offload/src/wrap.c",
+  "-Wl,-soname,vendor.samsung.hardware.bluetooth.audio-impl.so",
+  "-Wl,-z,defs",
+  "${PIXEL}/vendor/lib/android.hardware.bluetooth.audio-impl.so",
+  "-Wl,--allow-shlib-undefined",
+  "-lbinder_ndk",
+  "-llog",
+  "-ldl",
+]
+
+[[dir]]
+to = "odm:/lib/hw"
+
+[[file]]
+to = "odm:/lib/android.hardware.audio.common@5.0.so"
+from = "pixel:vendor/lib/android.hardware.audio.common@5.0.so"
+sha256 = "e20bad1d9e4eb2b48e66c0381cc797559533e4ef1492ed116d986d68a93e7ae9"
+
+[[file]]
+to = "odm:/lib/android.hardware.audio.common-V5-ndk.so"
+from = "pixel:vendor/lib/android.hardware.audio.common-V5-ndk.so"
+sha256 = "3d4a85885c8dcdcd43de1890b564779b5b667ae7e807078d32e296365acabda5"
+
+[[file]]
+to = "odm:/lib/android.hardware.bluetooth.audio@2.0.so"
+from = "pixel:vendor/lib/android.hardware.bluetooth.audio@2.0.so"
+sha256 = "f402dedc62fd9ac031c1ecc850027b5a014654225a389fc3780ac031a91562d1"
+
+[[file]]
+to = "odm:/lib/android.hardware.bluetooth.audio@2.1.so"
+from = "pixel:vendor/lib/android.hardware.bluetooth.audio@2.1.so"
+sha256 = "6ff06b1b8dd81c2e45d350ca81a1c67775cceb1bc22bad3b2fa786d8286e77af"
+
+[[file]]
+to = "odm:/lib/android.hardware.bluetooth.audio-impl.so"
+from = "pixel:vendor/lib/android.hardware.bluetooth.audio-impl.so"
+sha256 = "9822a802c29b3e2d878194e4b15ffb702af441739a2df6b6e65801321510b602"
+
+[[file]]
+to = "odm:/lib/android.hardware.bluetooth.audio-V6-ndk.so"
+from = "pixel:vendor/lib/android.hardware.bluetooth.audio-V6-ndk.so"
+sha256 = "65bb83c0c5ca651b37f0718a60293b74e4ce7e51002a0546839f11e0d3ac9a4c"
+
+[[file]]
+to = "odm:/lib/android.media.audio.common.types-V5-ndk.so"
+from = "pixel:vendor/lib/android.media.audio.common.types-V5-ndk.so"
+sha256 = "2da8f71f364bb62e1f7df1c7a5b08ec8a4cbd2a59519efcd9fa22011fc55d317"
+
+[[file]]
+to = "odm:/lib/libbluetooth_audio_session.so"
+from = "pixel:vendor/lib/libbluetooth_audio_session.so"
+sha256 = "b8cd3e01f1a529ecdb6c7c64767571b01361da784affb55f92f239973f9936e3"
+
+[[file]]
+to = "odm:/lib/libflatbuffers-cpp.so"
+from = "pixel:vendor/lib/libflatbuffers-cpp.so"
+sha256 = "e22c56da4a845a6e8baed9c50df1d290604dab66e75370d5d333d19629568231"
+
+[[file]]
+to = "odm:/lib/hw/audio.bluetooth.default.so"
+from = "out:audio.bluetooth.default.so"
+label = "vendor_file"
+
+[[file]]
+to = "odm:/lib/libbluetooth_audio_session_aidl.so"
+from = "out:libbluetooth_audio_session_aidl.so"
+
+[[file]]
+to = "odm:/lib/libr930hash.so"
+from = "out:libr930hash.so"
+
+[[file]]
+to = "odm:/lib/vendor.samsung.hardware.bluetooth.audio-impl.so"
+from = "out:vendor.samsung.hardware.bluetooth.audio-impl.so"
+
+# opens the chip's Bluetooth path on connecting, without Samsung's private format flag
+[[file]]
+to = "odm:/lib/libaudioproxy2.so"
+from = "samsung:vendor/lib/libaudioproxy2.so"
+sha256 = "c81ccf293a6c60fa9b2948b6405dccf9cb9540615b5bd42bed742346bd08a5c6"
+bytes = [[0x2736e, "b00238d5207b", "b00200bf207b"]]
+
+# routing: Samsung's own, with full paths; SBC and AAC marked as handled by the chip, or without the chip's Bluetooth path
+[[file]]
+to = "odm:/etc/audio_policy_configuration.xml"
+from = "samsung:vendor/etc/audio_policy_configuration_base.xml"
+sha256 = "17c64ec1c7c737f362abfac1b3fbbf17feff470475061b2e38df8dfdcb7949e0"
+regex = [
+  [
+    '(<devicePort tagName="BT A2DP [^>]*?role="sink")>',
+    '\1 encodedFormats="AUDIO_FORMAT_SBC AUDIO_FORMAT_AAC">',
+    3,
+  ],
+  [
+    '(xi:include href=")([a-z])',
+    '\1/vendor/etc/\2',
+    5,
+  ],
+]
+
+[[file]]
+to = "odm:/etc/audio_policy_configuration_a2dp_offload_disabled.xml"
+from = "samsung:vendor/etc/audio_policy_configuration_base.xml"
+sha256 = "17c64ec1c7c737f362abfac1b3fbbf17feff470475061b2e38df8dfdcb7949e0"
+regex = [
+  [
+    '(xi:include href=")([a-z])',
+    '\1/vendor/etc/\2',
+    5,
+  ],
+  [
+    '[^\n]*<devicePort tagName="BT A2DP (?:Out|Headphones|Speaker)" .*?</devicePort>\n',
+    '',
+    3,
+  ],
+  [
+    '(?:[^\n]*<route type="mix" sink="BT A2DP [^\n]*\n[^\n]*/>\n){3}\n',
+    '',
+    1,
+  ],
+]
+
+[[file]]
+to = "odm:/etc/vintf/manifest/r930_bluetooth_audio.xml"
+from = "repo:src/bt_offload/odm/etc/vintf/manifest/r930_bluetooth_audio.xml"

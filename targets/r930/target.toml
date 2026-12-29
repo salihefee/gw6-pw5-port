@@ -1,0 +1,93 @@
+# Samsung Galaxy Watch 6 40 mm (SM-R930) with the Pixel Watch 5 software. Folder names below are where this project keeps things today.
+time = 1735689600 # fixed time for everything written, so that two builds are equal
+
+[roots]
+pixel = "firmware/pixel5/x"
+samsung = "firmware/samsung/x"
+secret = "build/add"           # hotspot password, shell token, adb key: never in git
+
+[tools] # newest one that is installed
+CC = "~/Android/Sdk/ndk/28*/toolchains/llvm/prebuilt/linux-x86_64/bin/armv7a-linux-androideabi33-clang"
+DEXDUMP = "~/Android/Sdk/build-tools/36*/dexdump"
+
+[inputs]
+"firmware/pixel5/system.img" = "3670e9dad7892ab235881f30394d5633e30efd5860f6d4d6105ea15510a39a5e"
+"firmware/pixel5/system_ext.img" = "8baa3e70d4fc01ed1e648fee4135f3a78c61e36cacc8c864854f2b1c408ee541"
+"firmware/pixel5/product.img" = "741af9bb94274261def0d979d321c3278587bd5fb1e649cb4f80cf12976fb07b"
+"build/vendor.img" = "46dc3cb1c342e288188e042ee1d1a940b5099c5986fbb5a63a31d2d9220db712"                         # as in Samsung's super
+"firmware/samsung/parts/odm.img" = "5d7d1b1c59771f6c33c2cc1d657c4200dd96c9f674c49514552b50d705a09059"
+"firmware/samsung/parts/vbmeta.img" = "b66bfb8432d11d995f26a0fa2028f809a3aa0021c9888b180837e24ce96e4386"
+"firmware/samsung/parts/vbmeta_system.img" = "714bea0bcf98fe7f6da731512960a6f281e7f7562763e1ddc22f3e5ea782c991"
+"firmware/samsung/parts/vendor_boot.img" = "463e6bc012d03243eaebb82c05e4aaa7293bd4d3d853c40f931498972a30b03a"
+
+[partitions.system]
+image = "firmware/pixel5/system.img"
+type = "ext4"
+mount = ""
+grow_mb = 160                                                                 # a whole block group: the original has 28 free file entries
+contexts = ["firmware/pixel5/x/system/system/etc/selinux/plat_file_contexts"]
+
+[partitions.system_ext]
+image = "firmware/pixel5/system_ext.img"
+type = "ext4"
+mount = "/system_ext"
+grow_mb = 64
+contexts = [
+  "firmware/pixel5/x/system/system/etc/selinux/plat_file_contexts",
+  "firmware/pixel5/x/system_ext/etc/selinux/system_ext_file_contexts",
+]
+
+[partitions.product]
+image = "firmware/pixel5/product.img"
+type = "ext4"
+mount = "/product"
+grow_mb = 64
+contexts = [
+  "firmware/pixel5/x/system/system/etc/selinux/plat_file_contexts",
+  "firmware/pixel5/x/product/etc/selinux/product_file_contexts",
+]
+
+[partitions.odm]
+image = "firmware/samsung/parts/odm.img"
+type = "erofs"
+mount = "/odm"
+time = 1640995200
+uuid = "792a52c6-6ac0-52f7-ab81-26b7a0239e75"
+contexts = [
+  "firmware/samsung/x/system/system/etc/selinux/plat_file_contexts",
+  "firmware/samsung/x/vendor/etc/selinux/vendor_file_contexts",
+]
+
+[partitions.vendor]
+image = "build/vendor.img"
+type = "erofs"
+mount = "/vendor"
+contexts = []
+
+# Samsung's own signed images with verification switched off (flags 0 -> 2). Download mode refuses images without Samsung's trailer.
+[[image]]
+name = "vbmeta"
+from = "firmware/samsung/parts/vbmeta.img"
+bytes = [[123, "00", "02"]]
+
+[[image]]
+name = "vbmeta_system"
+from = "firmware/samsung/parts/vbmeta_system.img"
+bytes = [[123, "00", "02"]]
+
+[[image]]
+name = "vendor_boot"
+run = [
+  "python3",
+  "-I",
+  "${T}/vendor_boot.py",
+  "firmware/samsung/parts/vendor_boot.img",
+]
+
+[super]
+size = 5704253440
+group = "group_basic"
+group_size = 5700059136
+metadata_size = 65536
+slots = 2
+order = ["system", "system_ext", "vendor", "odm", "product"]

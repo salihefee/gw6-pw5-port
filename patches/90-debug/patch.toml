@@ -1,0 +1,29 @@
+name = "Debug kit: boot log, rescue Wi-Fi, root shell"
+why = "For development. Not yet a switch: r930.cil and build.prop hold its rules and settings too (step 3 of the plan)."
+
+[[file]]
+to = "system:/system/etc/r930dbg.sh"
+from = "repo:build/add/v16fix/r930dbg.sh"
+
+[[file]]
+to = "system:/system/etc/init/r930dbg.rc"
+from = "repo:build/add/v16fix/r930dbg.rc"
+
+[[file]]
+to = "system:/system/etc/r930/shell.sh"
+from = "repo:build/add/v16fix/shell.sh"
+
+[[file]]
+to = "system:/system/etc/r930/shell_token"
+from = "secret:shell_token"
+mode = "440"
+gid = 2000
+
+[[file]]
+to = "system:/system/etc/r930/wpa.conf"
+from = "secret:wpa.conf"
+mode = "600"
+
+[[file]]
+to = "product:/etc/security/adb_keys"
+from = "secret:adb_keys"
