@@ -21,7 +21,7 @@ def ls(a):
             [
                 "python3",
                 "-I",
-                f"{R}/build/scripts_v15/{KIND[a[1]]}_ls.py",
+                f"{R}/engine/{KIND[a[1]]}_ls.py",
                 f"{a[0]}/{a[1]}.img",
             ],
             check=True,

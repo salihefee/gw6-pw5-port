@@ -12,7 +12,11 @@ A = [
     os.environ.get("R930_DEV") or os.environ.get("R930", "10.42.0.9") + ":5555",
 ]  # R930_DEV: whole adb name, e.g. from wireless debugging
 tok = (
-    open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../add/shell_token"))
+    open(
+        os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "../secrets/shell_token"
+        )
+    )
     .read()
     .strip()
 )

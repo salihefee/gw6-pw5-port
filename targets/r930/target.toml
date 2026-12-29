@@ -7,7 +7,7 @@ time = 1735689600 # fixed time for everything written, so that two builds are eq
 [roots]
 pixel = "firmware/pixel5/x"
 samsung = "firmware/samsung/x"
-secret = "build/add"           # hotspot password, shell token, adb key: never in git
+secret = "secrets"             # hotspot password, shell token, adb key: never in git
 
 [tools] # newest one that is installed
 CC = "~/Android/Sdk/ndk/28*/toolchains/llvm/prebuilt/linux-x86_64/bin/armv7a-linux-androideabi33-clang"
@@ -20,12 +20,33 @@ ANDROID_JAR = "~/Android/Sdk/platforms/android-37.0/android.jar"
 "firmware/pixel5/system.img" = "3670e9dad7892ab235881f30394d5633e30efd5860f6d4d6105ea15510a39a5e"
 "firmware/pixel5/system_ext.img" = "8baa3e70d4fc01ed1e648fee4135f3a78c61e36cacc8c864854f2b1c408ee541"
 "firmware/pixel5/product.img" = "741af9bb94274261def0d979d321c3278587bd5fb1e649cb4f80cf12976fb07b"
-"build/vendor.img" = "46dc3cb1c342e288188e042ee1d1a940b5099c5986fbb5a63a31d2d9220db712"                                             # as in Samsung's super
+"firmware/pixel5/vendor.img" = "fd76a59d4ea20b47dd0190a52464fb95463eb6e0a8f26f76f85977c35f701359"                                   # only two Bluetooth libraries are taken from it
+"firmware/samsung/parts/vendor.img" = "46dc3cb1c342e288188e042ee1d1a940b5099c5986fbb5a63a31d2d9220db712"                            # as in Samsung's super
 "firmware/samsung/parts/odm.img" = "5d7d1b1c59771f6c33c2cc1d657c4200dd96c9f674c49514552b50d705a09059"
 "firmware/samsung/parts/vbmeta.img" = "b66bfb8432d11d995f26a0fa2028f809a3aa0021c9888b180837e24ce96e4386"
 "firmware/samsung/parts/vbmeta_system.img" = "714bea0bcf98fe7f6da731512960a6f281e7f7562763e1ddc22f3e5ea782c991"
 "firmware/samsung/parts/vendor_boot.img" = "463e6bc012d03243eaebb82c05e4aaa7293bd4d3d853c40f931498972a30b03a"
 "firmware/samsung/x/system/system/framework/framework-res.apk" = "e1575b7a0b7ccb0ef20dbd53aab1c52d3567c76fa1a5285d3bd4f17db588a45b"
+
+# what engine/unpack.py takes out of the downloads: single images, then the partitions inside super, and which of all these also as a folder
+[[unpack]]
+package = "firmware/samsung/AP_R930XXS2CZF5_*.tar.md5"
+images = ["vbmeta", "vbmeta_system", "vendor_boot", "super"]
+super = ["system", "vendor", "odm"]
+to = "firmware/samsung/parts"
+folders = ["system", "vendor", "odm"]
+folders_to = "firmware/samsung/x"
+
+[[unpack]]
+package = "firmware/pixel5/*.zip"
+images = ["system", "system_ext", "product", "vendor"]
+to = "firmware/pixel5"
+folders = ["system", "system_ext", "product", "vendor"]
+folders_to = "firmware/pixel5/x"
+
+[package]
+name = "AP_R930_PW5"
+files = ["vbmeta.img", "vbmeta_system.img", "vendor_boot.img", "super.img"]
 
 [partitions.system]
 image = "firmware/pixel5/system.img"
@@ -66,7 +87,7 @@ contexts = [
 ]
 
 [partitions.vendor]
-image = "build/vendor.img"
+image = "firmware/samsung/parts/vendor.img"
 type = "erofs"
 mount = "/vendor"
 contexts = []

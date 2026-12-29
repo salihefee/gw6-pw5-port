@@ -2,8 +2,8 @@
 # Copyright (C) 2026 Salih Efe Ergür
 # SPDX-License-Identifier: GPL-3.0-only
 
-# Laptop: the hardware name change of add/v16fix/r930dbg.sh on made-up property files. usage: name.sh <new work dir>
-S=$(cd "$(dirname "$0")/../../add/v16fix" && pwd)/r930dbg.sh
+# Laptop: the hardware name change of r930boot.sh on made-up property files. usage: name.sh <new work dir>
+S=$(cd "$(dirname "$0")/../../targets/r930/patches/30-boot-fixes" && pwd)/r930boot.sh
 D=$1
 mkdir -p "$D"
 cd "$D" || exit 1

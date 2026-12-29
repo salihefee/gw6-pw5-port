@@ -2,8 +2,8 @@
 # Copyright (C) 2026 Salih Efe Ergür
 # SPDX-License-Identifier: GPL-3.0-only
 
-# Laptop: lpm_guard of add/r930dbg.sh with stand-ins, eight cases. usage: lpm.sh <work dir>
-S=$(cd "$(dirname "$0")/../../add/v16fix" && pwd)/r930dbg.sh
+# Laptop: lpm_guard of r930boot.sh with stand-ins, eight cases. usage: lpm.sh <work dir>
+S=$(cd "$(dirname "$0")/../../targets/r930/patches/30-boot-fixes" && pwd)/r930boot.sh
 D=$1
 rm -rf $D
 mkdir -p $D

@@ -93,4 +93,4 @@ from = "patch:compatibility_matrix_samsung_r930.xml"
 [[file]]
 to = "system_ext:/etc/selinux/system_ext_sepolicy.cil"
 from = "orig:"
-append = "repo:src/sepolicy/r930.cil"
+append = "patch:r930.cil"

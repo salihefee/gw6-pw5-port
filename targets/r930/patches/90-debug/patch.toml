@@ -2,19 +2,20 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 name = "Debug kit: boot log, rescue Wi-Fi, root shell"
-why = "For development. Not yet a switch: r930.cil and build.prop hold its rules and settings too (step 3 of the plan)."
+why = "For development only: whoever has the key gets root. Built in with --debug, never without."
+option = "debug"
 
 [[file]]
 to = "system:/system/etc/r930dbg.sh"
-from = "repo:build/add/v16fix/r930dbg.sh"
+from = "patch:r930dbg.sh"
 
 [[file]]
 to = "system:/system/etc/init/r930dbg.rc"
-from = "repo:build/add/v16fix/r930dbg.rc"
+from = "patch:r930dbg.rc"
 
 [[file]]
 to = "system:/system/etc/r930/shell.sh"
-from = "repo:build/add/v16fix/shell.sh"
+from = "patch:shell.sh"
 
 [[file]]
 to = "system:/system/etc/r930/shell_token"
@@ -30,3 +31,16 @@ mode = "600"
 [[file]]
 to = "product:/etc/security/adb_keys"
 from = "secret:adb_keys"
+
+# "built:" is the file as the patches before left it
+[[file]]
+to = "system:/system/build.prop"
+from = "built:"
+[file.set]
+"persist.sys.usb.config" = "adb"
+"persist.adb.tcp.port" = "5555"
+
+[[file]]
+to = "system_ext:/etc/selinux/system_ext_sepolicy.cil"
+from = "built:"
+append = "patch:r930dbg.cil"

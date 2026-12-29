@@ -15,13 +15,14 @@ hub() {
 nights() { cc -DSIM -g -O1 -fsanitize=address,undefined -w -o $W/sim src/bridge/auto/r930night.c -lpthread && python3 -I src/bridge/auto/test/nights.py $W/sim $W/nightsdata; }
 bedtime() { python3 -I src/bridge/auto/test/bedtime.py $W/bed; }
 touch_() { bash src/devstate/test/run.sh $W/touch; }
-for t in hub nights bedtime touch_; do (
+boot() { for b in start lpm name; do bash tests/boot/$b.sh $W/boot_$b || return; done; }
+for t in hub nights bedtime touch_ boot; do (
   $t >$W/$t.txt 2>&1
   echo $? >$W/$t.rc
 ) & done
 wait
 bad=0
-for t in hub nights bedtime touch_; do
+for t in hub nights bedtime touch_ boot; do
   p=$(grep -c '^PASS' $W/$t.txt)
   f=$(grep -c '^FAIL' $W/$t.txt)
   r=$(cat $W/$t.rc)

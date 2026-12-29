@@ -23,7 +23,7 @@ names = (
     else git("diff", "--cached", "--name-only", "--diff-filter=d", "-z")
 )
 secret = []  # the real values, if this is the working folder that has them
-for f in ("build/add/dbg_wifi.txt", "build/add/shell_token", "build/add/wpa.conf"):
+for f in ("secrets/dbg_wifi.txt", "secrets/shell_token", "secrets/wpa.conf"):
     if os.path.exists(f):
         for v in re.findall(
             rb'(?m)^(?:\s*(?:PASS|psk|SSID|ssid)=)?"?([^"\n=]{8,})"?$',

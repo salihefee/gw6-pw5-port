@@ -1,0 +1,11 @@
+; Copyright (C) 2026 Salih Efe Ergür
+; SPDX-License-Identifier: GPL-3.0-only
+
+; SM-R930 port: domain of the debug kit (r930dbg.rc). The rules for all our scripts are in r930.cil.
+(type r930dbg)
+(roletype r r930dbg)
+(typepermissive r930dbg)
+(typeattributeset r930script (r930dbg))
+; Android hands accepted sockets to netd, which needs getopt. Same permissions stock netd has on netdomain sockets.
+(allow netd r930dbg (tcp_socket (read write getattr setattr getopt setopt)))
+(allow netd r930dbg (udp_socket (read write getattr setattr getopt setopt)))

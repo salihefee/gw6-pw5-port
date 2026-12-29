@@ -4,7 +4,7 @@ An experimental port of Google's Pixel Watch 5 system (Wear OS, Android 17) to t
 Pixel's `system`, `system_ext` and `product` run on Samsung's kernel and `vendor`. Small programs and libraries in this repository translate between the two.
 
 > **State: works on one watch, in daily use. This repository alone is not enough to build an image.**
-> The build system makes all images from the original firmware with one command, but you must supply the firmware and your own debug secrets:
+> The build system makes all images from the original firmware with one command, but you must supply the firmware:
 > [Building](#building). Images made this way match the ones made the old way file by file, but have not been started on a watch yet.
 
 Not affiliated with or endorsed by Google, Samsung or Fitbit. Their names are used only to say what this works with.
@@ -14,13 +14,13 @@ Not affiliated with or endorsed by Google, Samsung or Fitbit. Their names are us
 - It can leave the watch unable to start, and installing it erases the watch. Only the SM-R930 was ever tried.
 - **Fall detection and car crash detection do not work.** Do not rely on this watch in an emergency.
 - Health values are not medical values. ECG and body response do not work.
-- **The debug parts open the watch:** adb over Wi-Fi and a root shell (loopback only, with a token). They are for development. Do not use such a build as your everyday watch on networks you don't trust.
+- **The debug parts open the watch:** adb over Wi-Fi and a root shell (loopback only, with a token). They are only in builds made with `--debug`. Do not use such a build as your everyday watch on networks you don't trust.
 - Hey Google, Raise to talk and payments do not work.
 
 ## What works
 
 Start and setup, touch, buttons, sound, vibration, notifications, always-on display, automatic brightness, Wi-Fi, Bluetooth, NFC as a card, GPS (tested standing still),
-heart rate, steps, sleep and night blood oxygen. Not checked or incomplete: workouts, Bluetooth calls, zone minutes, skin temperature.
+heart rate, steps, sleep and night blood oxygen. Not checked or incomplete: workouts, zone minutes, skin temperature.
 
 ## What is in here
 
@@ -33,34 +33,52 @@ heart rate, steps, sleep and night blood oxygen. Not checked or incomplete: work
 | `src/power/aod` | lets the processor sleep during the always-on display; also builds `wear-service.jar` |
 | `src/devstate`, `src/sensor_xlate`, `src/hr_keep` | touch chip state, tilt sensor translation, wrist detector |
 | `src/bt_offload` | Bluetooth audio through Samsung's audio chip |
-| `src/ovl14`, `src/bright` | two resource overlays (the power figures are read from Samsung's firmware during the build) and the brightness curve |
-| `src/clockfix`, `src/gps_fix`, `src/data_fix`, `build/tools/dexpatch` | small patches applied to files you supply yourself |
-| `engine` | the build system: `build.py` makes the images, `compare.py` compares two builds file by file |
+| `src/overlays`, `src/bright` | two resource overlays (the power figures are read from Samsung's firmware during the build) and the brightness curve |
+| `src/clockfix`, `src/gps_fix`, `src/data_fix`, `tools/dexpatch` | small patches applied to files you supply yourself |
+| `engine` | the build system: `unpack.py` prepares the firmware, `build.py` makes the images, `compare.py` compares two builds file by file |
 | `targets/r930` | this watch: checksums of the original firmware, partitions, boot image |
-| `targets/r930/patches` | the changes to the firmware for this watch, one folder per topic |
-| `build/add/v16fix` | start scripts and properties the patches install |
-| `build/scripts_v16` | the old build and check scripts (from the images of the version before) |
-| `build/tools` | wireless flasher for Samsung's download mode, root shell client, SELinux policy compile check |
-| `tests` | test programs for the watch and `run_public.sh` |
+| `targets/r930/patches` | the changes to the firmware for this watch, one folder per topic, with the start scripts and settings they install |
+| `tools` | wireless flasher for Samsung's download mode, root shell client, SELinux policy compile check |
+| `tests` | test programs for the watch, the start script tests (`boot`) and `run_public.sh` |
 
 Notes such as "HANDOFF 34.16" in comments point to a private work log that is not published.
 
 ## Building
 
-    python3 -I engine/build.py r930 <new dir>
+You need about 30 GB of free space, and:
 
-Makes `system`, `system_ext`, `product`, `odm`, `super`, `vendor_boot` and the `vbmeta` images in about 30 seconds, and the same input gives the same
-images. It never flashes anything and does not make a package for the flasher. It stops if an original has another checksum, if a text or byte to be
-changed is not where it should be, or if an image differs from the originals in anything a patch does not declare.
+- **Tools:** Python 3.11 or newer, Java, the Android SDK build tools 36, platform 37.0 and NDK 28 (in `~/Android/Sdk`), smali and baksmali, e2fsprogs,
+  erofs-utils, patchelf, lz4, mkbootimg, and simg2img, lpunpack and lpmake from Android's tools.
+- **The firmware, from its makers**, in exactly these versions:
+  - Samsung's for the SM-R930, version `R930XXS2CZF5`: the `AP_...tar.md5` file, into `firmware/samsung`.
+  - Google's images for the Pixel Watch 5 (`godric_btwifi`, bootloader `goteria-6.08-16627526`): the zip file as it is, into `firmware/pixel5`.
 
-You need:
+Then:
 
-- **The firmware, from its makers.** Which files, where they lie and their checksums: `targets/r930/target.toml`. The images also have to be unpacked
-  into `firmware/pixel5/x` and `firmware/samsung/x`, one folder per partition. There is no script for that yet.
-- **Your own secrets for the debug parts** in `build/add`: `wpa.conf`, `shell_token`, `adb_keys`. The debug parts are always built in; there is no switch yet.
-  The build creates one more file there, `overlay.jks`, the key that signs the two overlays. Keep it: another key gives another `product` image.
-- **Tools:** Python 3.11 or newer, Java, the Android SDK build tools 36, platform 37.0 and NDK 28, smali and baksmali, e2fsprogs, erofs-utils, patchelf, lz4,
-  mkbootimg, lpmake.
+    python3 -I engine/unpack.py r930
+    python3 -I engine/build.py r930 build/out --package
+
+The first command takes the needed images out of the packages, compares them with the known checksums and unpacks them into folders. The second makes all
+images in about 30 seconds and packs them for the flasher (`AP_R930_PW5.tar.md5`). It never flashes anything. The same input gives the same images. It
+stops if an original has another checksum, if a text or byte to be changed is not where it should be, or if an image differs from the originals in anything
+a patch does not declare.
+
+The first build makes `secrets/overlay.jks`, the key that signs two small packages in the image. Keep it: another key gives another `product` image.
+
+### Debug kit
+
+Off unless you ask for it with `--debug`. It adds a start-up log on the cache partition, adb over Wi-Fi that stays on, a root shell and a rescue Wi-Fi for
+a watch that does not finish starting. It needs three files of yours in `secrets`:
+
+- `adb_keys`: the public adb keys that may connect (your `~/.android/adbkey.pub`)
+- `shell_token`: a long random word, the password of the root shell (`tools/rsh.py` sends it)
+- `wpa.conf`: a wpa_supplicant configuration for a hotspot named `r930dbg` on your computer
+
+**Whoever has the token and an adb key has root on the watch.**
+
+### Installing
+
+Not described here yet. The package contains no `userdata`; a watch that comes from Samsung's system needs more steps than flashing it.
 
 ## Code format
 

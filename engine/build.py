@@ -3,10 +3,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 """Builds the images of a target from the original firmware in one go. Never flashes and never touches a watch.
-usage: engine/build.py <target> <new work dir>      e.g. engine/build.py r930 build/from_original
+usage: engine/build.py <target> <new work dir> [--debug] [--package]      e.g. engine/build.py r930 build/out
+--debug builds in the patches with option = "debug", --package also makes the file for the flasher.
 Every change is declared in targets/<target>/patches/NN-name/patch.toml; whatever differs from the originals and is not declared stops the build.
 patch.toml: remove = [places]; [[dir]] to; [[build]] run = [command]; [[file]] to, from, plus optional changes (see change()).
-Places are partition:/path. Sources are pixel:, samsung: (unpacked firmware), repo:, patch: (the patch's own folder), out: (made by [[build]]), secret:, orig: (the file at "to")."""
+Places are partition:/path. Sources are pixel:, samsung: (unpacked firmware), repo:, patch: (the patch's own folder), out: (made by [[build]]), secret:, orig: (the file at "to"),
+built: (the same as the patches before left it; the only way for two patches to change one file)."""
 
 import sys, os, re, subprocess, tomllib, hashlib, tarfile, io, glob, shutil, stat, time, traceback
 from concurrent.futures import ThreadPoolExecutor
@@ -42,9 +44,7 @@ def run(*a, ok=(0,), **k):
 def listing(img, kind):
     """path -> (mode, uid, gid, size, label, sha256 or link target)"""
     t = {}
-    for l in run(
-        "python3", "-I", f"{R}/build/scripts_v15/{kind}_ls.py", img
-    ).splitlines():
+    for l in run("python3", "-I", f"{R}/engine/{kind}_ls.py", img).splitlines():
         p, m, u, g, n, a, x = l.split("\t")
         if kind == "ext4":
             m = int(m, 8)
@@ -122,8 +122,8 @@ def change(b, f, where):
 
 def source(s, f):
     kind, _, p = s.partition(":")
-    if kind == "orig":
-        return f["_orig"]()
+    if kind in ("orig", "built"):
+        return f["_" + kind]()
     if kind not in ROOTS:
         die("unknown source", s)
     return open(
@@ -152,19 +152,22 @@ def expand(f, d):
     ]
 
 
-if len(sys.argv) != 3:
+OPTIONS = {x[2:] for x in sys.argv[1:] if x.startswith("--")}
+ARGS = [x for x in sys.argv[1:] if not x.startswith("--")]
+if len(ARGS) != 2 or OPTIONS - {"debug", "package"}:
     sys.exit(__doc__)
 sys.excepthook = lambda t, e, b: (
     print("STOP:", e) if t is Stop else traceback.print_exception(t, e, b)
 )
 POOL = ThreadPoolExecutor(8)
-T = f"{R}/targets/{sys.argv[1]}"
-W = os.path.abspath(sys.argv[2])
+T = f"{R}/targets/{ARGS[0]}"
+W = os.path.abspath(ARGS[1])
 C = tomllib.load(open(T + "/target.toml", "rb"))
 if os.path.exists(W):
     die(W, "exists already")
 os.makedirs(W + "/out")
 os.makedirs(W + "/files")
+os.makedirs(os.path.join(R, C["roots"]["secret"]), mode=0o700, exist_ok=True)
 rel = lambda p: os.path.join(R, os.path.expanduser(p))
 ROOTS = {k: rel(v) for k, v in C["roots"].items()} | {
     "repo": R,
@@ -212,8 +215,8 @@ def place(s):
     return p, x
 
 
-def add(p, x, mode, gid, label, data, n):
-    if (p, x) in owner:
+def add(p, x, mode, gid, label, data, n, again=False):
+    if (p, x) in owner and not again:
         die(p + ":" + x, "is written by", owner[p, x], "and", n)
     owner[p, x] = n
     d = data is None
@@ -238,6 +241,7 @@ def add(p, x, mode, gid, label, data, n):
 
 PATCHES = sorted(os.path.dirname(x) for x in glob.glob(T + "/patches/*/patch.toml"))
 conf = {d: tomllib.load(open(d + "/patch.toml", "rb")) for d in PATCHES}
+conf = {d: c for d, c in conf.items() if c.get("option") in OPTIONS | {None}}
 
 
 def commands(c):
@@ -256,7 +260,7 @@ for d, c in conf.items():
     n = os.path.basename(d)
     done = 0
     built[d].result()
-    if bad := set(c) - {"name", "why", "remove", "dir", "build", "file"}:
+    if bad := set(c) - {"name", "why", "option", "remove", "dir", "build", "file"}:
         die(n, "unknown keys", bad)
     for s in c.get("remove", []):
         p, x = place(s)
@@ -299,14 +303,19 @@ for d, c in conf.items():
             b = open(t, "rb").read()
             return b if sha(b) == old[5] else die("could not read", f["to"])
 
-        f["_orig"] = original
+        def earlier():
+            return new[p].get(x) or die(f["to"], "was not written by a patch before")
+
+        again = f["from"] == "built:"
+        f["_orig"], f["_built"] = original, earlier
         b = source(f["from"], f)
         if "sha256" in f and sha(b) != f["sha256"]:
             die(f["from"], "is not the known file:", sha(b))
         if f["from"].split(":")[0] in ("pixel", "samsung") and "sha256" not in f:
             die(f["from"], "needs its sha256:", sha(b))
         # a file that replaces an original keeps its mode, group and label unless told otherwise
-        keep = old if old and not old[0] & 0o40000 else None
+        keep = want[p].get(x) if again else old
+        keep = keep if keep and not keep[0] & 0o40000 else None
         add(
             p,
             x,
@@ -315,6 +324,7 @@ for d, c in conf.items():
             f.get("label") or (keep[4].split(":")[2] if keep else None),
             change(b, f, f["to"]),
             n,
+            again,
         )
         done += 1
     print(f"{n}: {done} changes")
@@ -492,4 +502,23 @@ with open(W + "/SHA256SUMS", "w") as f:
     g = sorted(glob.glob(W + "/*.img"))
     for x, h in zip(g, POOL.map(shaf, g)):
         f.write(f"{h}  {os.path.basename(x)}\n")
+if (
+    "package" in OPTIONS
+):  # tar with its md5 sum as the last line, as Samsung's flasher wants it
+    k = C["package"]
+    t = f"{W}/{k['name']}{'_debug' if 'debug' in OPTIONS else ''}.tar"
+    with tarfile.open(t, "w", format=tarfile.GNU_FORMAT) as f:
+        for n in k["files"]:
+            i = f.gettarinfo(f"{W}/{n}", n)
+            i.uid = i.gid = 0
+            i.uname = i.gname = "root"
+            i.mode, i.mtime = 0o644, C["time"]
+            with open(f"{W}/{n}", "rb") as b:
+                f.addfile(i, b)
+    with open(t, "rb") as f:
+        h = hashlib.file_digest(f, "md5").hexdigest()
+    with open(t, "a") as f:
+        f.write(f"{h}  {os.path.basename(t)}\n")
+    os.rename(t, t + ".md5")
+    print("package:", t + ".md5")
 print("done:", W)

@@ -37,7 +37,7 @@ def command(name, content):
         ]
     if ext == ".sh":
         # Android's shell is mksh; those scripts run on the watch
-        watch = b"/system/bin/sh" in first or name.startswith("build/add/")
+        watch = b"/system/bin/sh" in first or name.startswith("targets/")
         return ["shfmt", "-ln", "mksh" if watch else "bash", "-i", "2", "-ci", "-bn"]
     if ext == ".toml":
         return ["taplo", "format", "-"]

@@ -1,7 +1,7 @@
 # SM-R930 port: Samsung's power-off charging screen. Based on stock init.sec-charger.rc, with three changes:
 #  - efs is mounted read-only and without journal replay, so nothing here can write to it
 #  - the service is not "critical", so a crash loop can't reboot the watch
-#  - the service is "disabled": r930dbg.sh starts it and gives up after 6 failed starts (lpm_guard)
+#  - the service is "disabled": r930boot.sh starts it and gives up after 6 failed starts (lpm_guard)
 on charger
     wait /dev/block/by-name/sec_efs 5
     mount ext4 /dev/block/by-name/sec_efs /efs nosuid nodev noatime ro noload

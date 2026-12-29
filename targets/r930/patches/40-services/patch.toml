@@ -53,7 +53,7 @@ run = [
 run = [
   "python3",
   "-I",
-  "build/tools/dexpatch/fix_displayoffload.py",
+  "tools/dexpatch/fix_displayoffload.py",
   "${PIXEL}/system/system/framework/wear-service.jar",
   "${OUT}/ws0.jar",
   "${DEXDUMP}",
@@ -182,8 +182,8 @@ bytes = [[0x1adb22, "4ff47a72", "4ff00102"], [0x1adb40, "4ff47a72", "4ff00102"]]
 run = [
   "python3",
   "-I",
-  "src/ovl14/overlay.py",
-  "src/ovl14/fw",
+  "src/overlays/overlay.py",
+  "src/overlays/fw",
   "${OUT}/R930fw.apk",
   "${SECRET}/overlay.jks",
   "${AAPT2}",
@@ -196,8 +196,8 @@ run = [
 run = [
   "python3",
   "-I",
-  "src/ovl14/overlay.py",
-  "src/ovl14/net",
+  "src/overlays/overlay.py",
+  "src/overlays/net",
   "${OUT}/R930net.apk",
   "${SECRET}/overlay.jks",
   "${AAPT2}",

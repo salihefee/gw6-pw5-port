@@ -2,8 +2,8 @@
 # Copyright (C) 2026 Salih Efe Ergür
 # SPDX-License-Identifier: GPL-3.0-only
 
-# Laptop: every job of add/v16fix/r930dbg.sh with stand-ins, 100 times faster, plus the init files. usage: start.sh <new work dir>
-A=$(cd "$(dirname "$0")/../../add/v16fix" && pwd)
+# Laptop: every job of r930boot.sh and r930dbg.sh with stand-ins, 100 times faster, plus the init files. usage: start.sh <new work dir>
+A=$(cd "$(dirname "$0")/../../targets/r930/patches" && pwd)
 D=$1
 mkdir -p $D
 run() {
@@ -22,14 +22,16 @@ el() { echo \$((( \$(date +%s%N) - \$t0 ) / 10000000 )); }
 getprop() { case "\$1" in sys.boot_completed) [ \$(el) -ge \$BOOT ] && echo 1;; init.svc.logd) [ \$(el) -ge 3 ] && echo running;; ro.boot.hardware) echo other;; init.svc.wpa_supplicant) [ -e $W/fwrun ] && echo running;; "") echo "[a]: [b]";; esac; :; }
 sleep() { command sleep \$(awk "BEGIN{print \$1/100}"); }
 mount() { [ -e $W/nocache ] && return 1; mkdir -p $W/dev/r930cache; echo "x $W/dev/r930cache ext4" >> $W/mounts; }
+umount() { echo "umount \$*" >> $W/calls; }
 setprop() { echo "setprop \$*" >> $W/calls; [ "\$2" = lpm ] && : > $W/lpm; :; }; pidof() { [ "\$1" = lpm ] && [ -e $W/lpm ] && echo 77; }
 df() { echo h; echo "a b c $([ -e $W/full ] && echo 1000 || echo 95000) e"; }; chown() { :; }; sync() { :; }; dmesg() { echo kernelline; }; ps() { echo psline; }; timeout() { shift; "\$@"; }
 logcat() { echo "logcat \$*" >> $W/calls; }; exec() { [ "\$1" = logcat ] && { "\$@"; exit; }; [ "\$1" = nc ] && { echo "\$*" >> $W/calls; exit; }; builtin exec "\$@"; }
 ip() { echo "ip \$*" >> $W/calls; }; nsenter() { echo "nsenter \$*" >> $W/calls; }; fakewpa() { echo "wpa \$*" >> $W/calls; [ \$(grep -c "^wpa -i" $W/calls) -le $(cat $W/dies 2>/dev/null || echo 0) ] && return 1; command builtin exec sleep 60; }; wpa_cli() { echo "wpa_cli \$*" >> $W/calls; echo wpa_state=SCANNING; }
 X
+  case $job in fw | name | lpm | clear) script=30-boot-fixes/r930boot.sh ;; *) script=90-debug/r930dbg.sh ;; esac
   {
     cat $W/pre
-    sed "s#/dev/r930#$W/dev/r930#g; s#/dev/kmsg#$W/kmsg#g; s#/proc/mounts#$W/mounts#g; s#/sys/class/firmware#$W/fw#g; s#/vendor/bin/hw/wpa_supplicant#fakewpa#; s#/vendor/bin/wpa_cli#wpa_cli#; s#CONF=.*#CONF=$W/wpa.conf#" $A/r930dbg.sh
+    sed -e '/^\. .*common.sh$/{r '$A/30-boot-fixes/r930common.sh -e 'd}' $A/$script | sed "s#/dev/r930#$W/dev/r930#g; s#/dev/kmsg#$W/kmsg#g; s#/proc/mounts#$W/mounts#g; s#/sys/class/firmware#$W/fw#g; s#/vendor/bin/hw/wpa_supplicant#fakewpa#; s#/vendor/bin/wpa_cli#wpa_cli#; s#CONF=.*#CONF=$W/wpa.conf#"
   } >$W/run.sh
   echo x >$W/wpa.conf
   timeout 25 bash $W/run.sh $job >$W/out 2>&1
@@ -97,7 +99,6 @@ old='mkdir -p $W/dev/r930cache/recovery; for k in 1 2 3 4; do echo o > $W/dev/r9
   run end end 0 "$old; mkdir -p \$W/dev/r930log; echo last_pdbg_5 > \$W/dev/r930log/boot"
   has "ctl.stop r930log"
   has "ctl.stop r930wifi"
-  nf r930_lpm_tries
   f recovery/last_pdbg_5_props.txt
   f recovery/last_pdbg_5_net.txt
   done_
@@ -178,6 +179,24 @@ old='mkdir -p $W/dev/r930cache/recovery; for k in 1 2 3 4; do echo o > $W/dev/r9
   done_
 ) &
 (
+  run clear clear 0 "$old"
+  nf r930_lpm_tries
+  f recovery/last_pdbg_4_net.txt
+  has "umount $W/dev/r930cache"
+  done_
+) &
+(
+  run clear_mounted clear 0 "$old; echo \"x \$W/dev/r930cache ext4\" > \$W/mounts"
+  nf r930_lpm_tries
+  hasnt umount
+  done_
+) &
+(
+  run clear_nocache clear 0 ': > $W/nocache'
+  hasnt umount
+  done_
+) &
+(
   run name name 0
   has "hardware name: not s5e5515"
   done_
@@ -188,11 +207,30 @@ old='mkdir -p $W/dev/r930cache/recovery; for k in 1 2 3 4; do echo o > $W/dev/r9
   done_
 ) &
 wait
-e=
-for s in $(grep -h '^service' $A/*.rc | cut -d' ' -f2); do grep -qE "^ +start $s\$" $A/*.rc || [ $s = lpm ] || e="$e never started: $s"; done
-for s in $(grep -hE '^ +start ' $A/*.rc | awk '{print $2}'); do grep -q "^service $s " $A/*.rc || [ $s = adbd ] || e="$e no such service: $s"; done
-for j in $(grep -ho 'r930dbg.sh [a-z]*$' $A/r930dbg.rc | cut -d' ' -f2); do grep -qE "[ ;]$j\)" $A/r930dbg.sh || e="$e no job $j"; done
-for j in $(grep -ho 'r930fix.sh [a-z]*$' $A/r930fix.rc | cut -d' ' -f2); do grep -q "^ *$j)" $A/r930fix.sh || e="$e no job $j"; done
-[ $(grep -hE '^service' $A/*.rc | sort | uniq -d | wc -l) = 0 ] || e="$e double service"
-[ "$(sed -n '/^on boot$/,/^$/p' $A/r930dbg.rc | grep -c 'start r930sh')" = 1 ] && [ $(grep -c 'start r930sh' $A/r930dbg.rc) = 1 ] || e="$e root shell not after init.rc's on boot"
-[ -z "$e" ] && echo "PASS init files" || echo "FAIL init files:$e"
+# the init files, of a build with and without the debug kit
+init() {
+  what=$1
+  shift
+  X=$(cat "$@")
+  S=$(cat $(ls -d "$@" | sed 's/[^/]*$//' | sort -u | sed 's/$/*.sh/') 2>/dev/null)
+  e=
+  for s in $(grep '^service' <<<"$X" | cut -d' ' -f2); do grep -qE "^ +start $s\$" <<<"$X" || [ $s = lpm ] || e="$e never started: $s"; done
+  for s in $(grep -E '^ +start ' <<<"$X" | awk '{print $2}'); do grep -q "^service $s " <<<"$X" || [ $s = adbd ] || e="$e no such service: $s"; done
+  while read -r f j; do
+    F=$(ls $A/*/$f) && grep -qE "(^|[ ;])$j\)" $F || e="$e no job $j in $f"
+  done < <(grep -hoE '/r930[a-z]+\.sh [a-z]+$' <<<"$X" | tr -d /)
+  [ $(grep -E '^service' <<<"$X" | sort | uniq -d | wc -l) = 0 ] || e="$e double service"
+  for d in $(grep -ho 'seclabel u:r:[a-z0-9]*' <<<"$X" | cut -d: -f3 | sort -u); do
+    grep -qhx "(type $d)" $A/20-samsung-base/r930.cil $([ $what = debug ] && echo $A/90-debug/r930dbg.cil) || e="$e no domain $d"
+  done
+  if [ $what = debug ]; then
+    [ "$(sed -n '/^on boot$/,/^$/p' <<<"$X" | grep -c 'start r930sh')" = 1 ] && [ $(grep -c 'start r930sh' <<<"$X") = 1 ] || e="$e root shell not after init.rc's on boot"
+  else
+    # nothing of the kit may be left in a build without it
+    grep -qE 'r930dbg|r930sh|adb|shell_token|wpa' < <(grep -v '^ *#' <<<"$X$S") && e="$e debug parts"
+    grep -vE '^;' $A/20-samsung-base/r930.cil | grep -q r930dbg && e="$e debug domain"
+  fi
+  [ -z "$e" ] && echo "PASS init files $what" || echo "FAIL init files $what:$e"
+}
+init normal $A/[1-8]*/*.rc
+init debug $A/*/*.rc

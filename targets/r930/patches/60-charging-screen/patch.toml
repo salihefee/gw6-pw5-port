@@ -39,4 +39,4 @@ sha256 = "00016e3e0ec4e291d82da3f384c295f018ea19a2bc7e680eee2b42cdf5182d81"
 
 [[file]]
 to = "system:/system/etc/init/r930lpm.rc"
-from = "repo:build/add/v16fix/r930lpm.rc"
+from = "patch:r930lpm.rc"

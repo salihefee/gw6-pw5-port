@@ -1,0 +1,52 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
+# SM-R930 port: debug kit; what each job does is in r930dbg.sh. Started by events, nothing runs on after the boot except the root shell's
+# listener, which only waits.
+service r930log /system/bin/sh /system/etc/r930dbg.sh log
+    user root
+    group root system log wifi shell
+    seclabel u:r:r930dbg:s0
+    disabled
+    oneshot
+
+service r930end /system/bin/sh /system/etc/r930dbg.sh end
+    user root
+    group root system log wifi shell
+    seclabel u:r:r930dbg:s0
+    disabled
+    oneshot
+
+service r930wifi /system/bin/sh /system/etc/r930dbg.sh wifi
+    user root
+    group root system log wifi shell
+    seclabel u:r:r930dbg:s0
+    disabled
+    oneshot
+
+# Root shell on 127.0.0.1 only (adb forward), asks for the key in /system/etc/r930/shell_token
+service r930sh /system/bin/sh /system/etc/r930dbg.sh sh
+    user root
+    group root system log wifi shell
+    seclabel u:r:r930dbg:s0
+    disabled
+
+on init
+    # adbd reads it when it starts
+    setprop service.adb.tcp.port 5555
+
+# Normal boot only (the charging mode has no post-fs-data). init's file system checks are done by then.
+on post-fs-data
+    start r930log
+    start r930wifi
+
+# init.rc's own "on boot" comes first and brings up the loopback interface, which the listener's address needs
+on boot
+    start r930sh
+
+on property:sys.boot_completed=1
+    start r930end
+
+# The way in stays open, also when the USB debugging switch or the cable changes adb
+on property:init.svc.adbd=stopped && property:sys.boot_completed=1
+    start adbd

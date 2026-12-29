@@ -1,4 +1,4 @@
-# Build system design (step 1 built and compared, 2026-12-29)
+# Build system design
 
 ## Recommendation (2026-12-29): a framework with one supported target
 
@@ -13,24 +13,29 @@ Building from the original firmware in one go is the condition for a useful open
 
 ### Folders
 
-    port                    the one command: check-inputs, build, verify, test
-    engine/                 general code, no device names in it
-    sources/pixelwatch5/    where Pixel's firmware comes from, checksums
-    targets/r930/           partition sizes, package format, checksums of Samsung's firmware
-    targets/r930/patches/NN-name/   one change each: patch.toml and files
-    components/             today's src/: the programs, libraries and Java classes the patches install
-    debug/                  the debug kit: boot log, root shell, rescue Wi-Fi, log collector. Off unless asked for
+    engine/                 general code, no device names in it: unpack.py, build.py, compare.py
+    targets/r930/           partition sizes, package, checksums of the original firmware
+    targets/r930/patches/NN-name/   one change each: patch.toml and the scripts, settings and rules it installs
+    src/                    the programs, libraries and Java classes the patches install
     tools/  tests/  docs/
-    workspace/              never in git: firmware, secrets, logs, finished builds
+    firmware/  secrets/  build/     never in git: the originals, keys and passwords, results
+
+`src/` keeps its name: renaming it to `components/` would only have broken every reference to it.
 
 Patches belong to their watch: nearly all know Samsung's files and byte positions. If a second watch shares one, decide then where shared patches go.
 
 ### Order of work
 
 1. Build v16 from the original firmware with the new engine and compare it file by file with the v16 made the old way. No change on the watch.
-2. Move `src/` to `components/` and drop the version scripts, once the comparison is clean.
-3. Make the debug kit a switch, and a build without it the default for everybody else.
-4. Then publish a complete "how to build it yourself" (the README has a first version).
+2. Drop the version scripts and sort the folders. Done.
+3. Make the debug kit a switch, off for everybody who doesn't ask for it. Done.
+4. Publish how to build it yourself: done in the README, with `engine/unpack.py`. Still missing: how to install it on a watch that runs Samsung's system.
+
+### The debug switch
+
+`option = "debug"` in a patch means: only with `--debug`. Two patches may change one file if the later one starts from `built:`, the file as the earlier
+ones left it; the debug kit uses that for `build.prop` and the security policy. What the watch needs to start (`r930boot.sh`: firmware answers, hardware
+name, charging screen) is in every build and has its own security domain. The rights of the debug kit are the same as before the split.
 
 ### Step 1: result (2026-12-29)
 
@@ -45,7 +50,7 @@ Patches belong to their watch: nearly all know Samsung's files and byte position
 - **Repeatable:** two builds give the same checksum for every image. Needed: fixed times, and `smali -j 1` in `src/power/aod/build.py` (with several threads the order in the jar was random).
 - **Stops on bad input:** nine cases tested (wrong original, two patches writing one file, missing folder, no label rule, nothing to remove, wrong or missing checksum, text not found, unknown key).
 - **Origins now known for every file.** Two were in no script before: Pixel's `audio.bluetooth.default.so` and `libbluetooth_audio_session_aidl.so` with `patchelf --add-needed libr930hash.so`.
-- **Still open:** `r930.cil` and `build.prop` mix debug and normal parts (step 3); the policy is not compiled by the engine (its rules equal the checked ones); no Odin package. The comparison shows equal files, not that this build was started on a watch.
+- **Still open:** the policy is not compiled by the engine (its rules equal the checked ones). The comparison shows equal files, not that this build was started on a watch.
 
 ### Found while preparing the repository
 

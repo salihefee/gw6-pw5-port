@@ -12,7 +12,7 @@ remove = [
 [[dir]]
 to = "system:/system/etc/r930"
 
-# two cores instead of four, Samsung's name of the media profiles; adb over Wi-Fi is part of the debug kit
+# two cores instead of four, Samsung's name of the media profiles
 [[file]]
 to = "system:/system/build.prop"
 from = "orig:"
@@ -25,8 +25,6 @@ from = "orig:"
 "dalvik.vm.dex2oat-threads" = "1"
 "ro.control_privapp_permissions" = "log"
 "ro.khungtask.enable" = "false"
-"persist.sys.usb.config" = "adb"
-"persist.adb.tcp.port" = "5555"
 "persist.sys.disable_rescue" = "true"
 
 # /data is mounted without encryption
@@ -68,16 +66,28 @@ regex = [
 ]
 
 [[file]]
+to = "system:/system/etc/r930/common.sh"
+from = "patch:r930common.sh"
+
+[[file]]
+to = "system:/system/etc/r930boot.sh"
+from = "patch:r930boot.sh"
+
+[[file]]
+to = "system:/system/etc/init/r930boot.rc"
+from = "patch:r930boot.rc"
+
+[[file]]
 to = "system:/system/etc/r930fix.sh"
-from = "repo:build/add/v16fix/r930fix.sh"
+from = "patch:r930fix.sh"
 
 [[file]]
 to = "system:/system/etc/init/r930fix.rc"
-from = "repo:build/add/v16fix/r930fix.rc"
+from = "patch:r930fix.rc"
 
 [[file]]
 to = "product:/etc/build_s5e5515.prop"
-from = "repo:build/add/v16fix/build_s5e5515.prop"
+from = "patch:build_s5e5515.prop"
 
 # Raise to talk restarts this watch
 [[file]]
@@ -104,4 +114,4 @@ sha256 = "ce3ea0873fd4f079712fecce365a958f69a185c1967deab454af15aba9bb9ad6"
 
 [[file]]
 to = "product:/etc/sysconfig/r930-hide.xml"
-from = "repo:build/add/v16fix/r930-hide.xml"
+from = "patch:r930-hide.xml"

@@ -1,0 +1,51 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
+# SM-R930 port: what this watch needs to start and charge; what each job does is in r930boot.sh. Nothing runs on after the boot.
+service r930fw /system/bin/sh /system/etc/r930boot.sh fw
+    user root
+    group root system log wifi shell
+    seclabel u:r:r930boot:s0
+    disabled
+    oneshot
+
+service r930name /system/bin/sh /system/etc/r930boot.sh name
+    user root
+    group root system log wifi shell
+    seclabel u:r:r930boot:s0
+    disabled
+    oneshot
+
+service r930lpm /system/bin/sh /system/etc/r930boot.sh lpm
+    user root
+    group root system log wifi shell
+    seclabel u:r:r930boot:s0
+    disabled
+    oneshot
+
+service r930clear /system/bin/sh /system/etc/r930boot.sh clear
+    user root
+    group root system log wifi shell
+    seclabel u:r:r930boot:s0
+    disabled
+    oneshot
+
+on init
+    # Samsung's security (TEE) threads idle in a state that Pixel's hung-task check treats as fatal. ro.khungtask.enable=false (build.prop) keeps the
+    # check off through llkd.rc; this covers the time before.
+    write /proc/sys/kernel/hung_task_panic 0
+    mkdir /dev/r930log 0755 root root
+    start r930fw
+
+# /data without encryption: fstab before Samsung's mount_all in "on fs". And Samsung's list without the one entry (com.att.iqi) that Pixel's package manager rejects.
+on early-fs
+    mount none /system/etc/r930/fstab.s5e5515 /vendor/etc/fstab.s5e5515 bind
+    mount none /system/etc/r930/vendor_mac_permissions.xml /vendor/etc/selinux/vendor_mac_permissions.xml bind
+
+on charger
+    start r930lpm
+
+on property:sys.boot_completed=1
+    write /proc/sys/kernel/hung_task_panic 0
+    start r930name
+    start r930clear

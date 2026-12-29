@@ -2,8 +2,8 @@
 
 ## Wireless flasher: MIT License
 
-`build/tools/netodin_r930.py` is a changed copy of `installer/netodin.py` from
-<https://github.com/Depth118/galaxy-watch-wearos>. `build/tools/netodin_fast.py` builds on it.
+`tools/netodin_r930.py` is a changed copy of `installer/netodin.py` from
+<https://github.com/Depth118/galaxy-watch-wearos>. `tools/netodin_fast.py` builds on it.
 
 ```
 MIT License
@@ -39,4 +39,4 @@ SOFTWARE.
 ## Without a notice of ours
 
 - `src/bridge/shim/stubs`: only names and signatures of Android's and Google's classes, needed to compile against them
-- `build/add/v16fix/r930lpm.rc`: based on `init.sec-charger.rc` from Samsung's firmware
+- `targets/r930/patches/60-charging-screen/r930lpm.rc`: based on `init.sec-charger.rc` from Samsung's firmware
