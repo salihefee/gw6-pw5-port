@@ -1,0 +1,22 @@
+# SM-R930 (ro.boot.hardware=s5e5515): use the 41 mm Pixel Watch 5 Bluetooth/Wi-Fi profile
+import /product/etc/build_godric_btwifi.prop
+
+# SM-R930: Samsung vendor has HIDL HALs, keep hwservicemanager running
+hwservicemanager.always_sets_disabled=false
+
+# SM-R930: Samsung's vendor build.prop sets enforce; a missing allowlist entry would crash the boot
+ro.control_privapp_permissions=log
+
+# SM-R930: Pixel sets these in its vendor build.prop, which the port doesn't have.
+# The phone app the watch takes setup messages from (package, SHA-1 of its signing certificate)
+ro.oem.companion_package=com.google.android.apps.wear.companion
+ro.oem.companion_digest=78f631ae7d905e163085a790049b875db65cab52
+# Minutes until the always-on display goes off: off the wrist, on the charger (unset = never)
+ro.ambient.offwrist_timeout_min=1
+ro.ambient.plugged_timeout_min=150
+
+# Low memory. Samsung's vendor sets these for its own lmkd as ro.slmk.*; Pixel's lmkd reads ro.lmk.*.
+# 0 = "swap is low" means the free swap, as in Samsung's lmkd (its default). Pixel's default 1 compares free memory instead.
+ro.lmk.swap_compression_ratio=0
+# true on both original watches
+ro.lmk.kill_heaviest_task=true

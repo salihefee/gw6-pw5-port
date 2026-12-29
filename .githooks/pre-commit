@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Refuses commits with passwords, private data, firmware, big files or unformatted code (format.py). Names the place, never prints the value.
+Turn on once per clone: git config core.hooksPath .githooks        Check everything by hand: .githooks/pre-commit --all"""
+
+import os, re, subprocess, sys
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+sys.dont_write_bytecode = True
+import format as style
+
+
+def git(*a):
+    return subprocess.run(("git",) + a, check=True, capture_output=True).stdout
+
+
+os.chdir(git("rev-parse", "--show-toplevel").decode().strip())
+names = (
+    git("ls-files", "-z")
+    if "--all" in sys.argv
+    else git("diff", "--cached", "--name-only", "--diff-filter=d", "-z")
+)
+secret = []  # the real values, if this is the working folder that has them
+for f in ("build/add/dbg_wifi.txt", "build/add/shell_token", "build/add/wpa.conf"):
+    if os.path.exists(f):
+        for v in re.findall(
+            rb'(?m)^(?:\s*(?:PASS|psk|SSID|ssid)=)?"?([^"\n=]{8,})"?$',
+            open(f, "rb").read(),
+        ):
+            secret.append((f, v.strip()))
+user = os.path.basename(os.path.expanduser("~")).encode()
+RULES = {
+    "a home folder path": rb"/(?:home|Users)/(?!\w*<)[A-Za-z][\w.-]+/",
+    "a private key": rb"-----BEGIN [A-Z ]*PRIVATE KEY",
+    "an access token": rb"\b(?:gh[pousr]_\w{30,}|github_pat_\w{30,}|AKIA[0-9A-Z]{16})\b",
+    "an e-mail address": rb"\b[\w.+-]+@(?!example\.)(?:gmail|outlook|hotmail|yahoo|icloud|proton\w*)\.\w+",
+    "a Samsung serial number": rb"\bR[0-9A-Z]{2}[A-Z][0-9A-Z]{7}\b(?<!R930XXS2CZF)",
+    "a MAC address": rb"(?i)\b(?!(?:00:){5}00|(?:ff:){5}ff)(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\b",
+}
+bad = []
+for n in names.decode().split("\0"):
+    if not n:
+        continue
+    b = git("show", ":" + n)
+    say = lambda what: bad.append(f"{n}: {what}")
+    if b"\0" in b:
+        say("a binary file")
+    if b"\0" not in b and (p := style.check(n, b)):
+        say(p)
+    if len(b) > 200_000:
+        say(f"{len(b)} bytes, too big for source")
+    for f, v in secret:
+        if v in b:
+            say("contains a value from " + f)
+    if len(user) > 4 and user in b:
+        say("contains your user name")
+    for what, p in RULES.items():
+        m = re.search(p, b)
+        if m:
+            say(f"line {b.count(10, 0, m.start()) + 1}: looks like {what}")
+for x in bad:
+    print("REFUSED", x)
+sys.exit(bool(bad))

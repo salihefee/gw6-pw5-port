@@ -1,0 +1,3 @@
+<host-apdu-service xmlns:android="http://schemas.android.com/apk/res/android" android:description="@android:string/ok" android:requireDeviceUnlock="false">
+  <aid-group android:description="@android:string/ok" android:category="other"><aid-filter android:name="D2760000850101"/></aid-group>
+</host-apdu-service>

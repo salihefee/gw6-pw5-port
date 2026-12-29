@@ -1,0 +1,8 @@
+<!-- SM-R930 port: the context hub is R930Hub.java in system_server. Version and name as in Pixel's android.hardware.contexthub-service.wac.xml -->
+<manifest version="1.0" type="device">
+    <hal format="aidl">
+        <name>android.hardware.contexthub</name>
+        <version>5</version>
+        <fqname>IContextHub/default</fqname>
+    </hal>
+</manifest>

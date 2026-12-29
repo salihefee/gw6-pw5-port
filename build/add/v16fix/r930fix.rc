@@ -1,0 +1,62 @@
+# SM-R930 port (v15): fixes that used to be started by hand.
+# Patched drivers over Samsung's files, before the classes hal and main start.
+on early-fs
+    mount none /system/etc/r930/gnss.so /vendor/lib/hw/android.hardware.gnss@2.1-impl.so bind
+    mount none /system/etc/r930/lights /vendor/bin/hw/android.hardware.lights-service.samsung bind
+    # Sensor translator: names our library instead of Samsung's driver, which it loads itself. List and library are both in odm,
+    # so if one is missing the other is too, the mount fails, and Samsung's driver is used directly.
+    mount none /odm/etc/r930/hals.conf /vendor/etc/sensors/hals.conf bind
+
+service r930hr /system/bin/sh /system/etc/r930fix.sh hr
+    user root
+    group root system log wifi shell
+    seclabel u:r:r930svc:s0
+    disabled
+
+service r930night /system/bin/sh /system/etc/r930fix.sh night
+    user root
+    group root system log wifi shell
+    seclabel u:r:r930svc:s0
+    disabled
+
+# Tells the touch chip about the screen, as stock does
+service r930touch /system/bin/sh /system/etc/r930fix.sh touch
+    user root
+    group root system log
+    seclabel u:r:r930svc:s0
+    disabled
+
+on property:sys.boot_completed=1
+    setprop debug.r930.aod 1
+    start r930hr
+    start r930night
+    start r930touch
+    # Samsung's old HIDL memory service can't register (not in the VINTF manifest); init restarted it every 5 s for ever. Android uses the AIDL one.
+    stop vendor.memtrack-hal-1-0
+
+on boot
+    # The charger driver's battery age is told by system_server (R930Age); same line as in Samsung's init.rc
+    chown system radio /sys/class/power_supply/battery/battery_cycle
+
+on init
+    # Samsung's boost service (HyPer, user system) opens these nodes; same lines as in Samsung's init.rc
+    chown root system /sys/kernel/gpu/gpu_freq_table
+    chown root system /sys/kernel/gpu/gpu_min_clock
+    chown root system /sys/kernel/gpu/gpu_max_clock
+    chmod 664 /sys/kernel/gpu/gpu_freq_table
+    chmod 664 /sys/kernel/gpu/gpu_min_clock
+    chmod 664 /sys/kernel/gpu/gpu_max_clock
+    chmod 444 /sys/devices/platform/17000010.devfreq_mif/devfreq/17000010.devfreq_mif/available_frequencies
+    chmod 664 /sys/devices/platform/17000010.devfreq_mif/devfreq/17000010.devfreq_mif/scaling_devfreq_min
+    chmod 664 /sys/devices/platform/17000010.devfreq_mif/devfreq/17000010.devfreq_mif/scaling_devfreq_max
+    chown root system /sys/devices/platform/17000010.devfreq_mif/devfreq/17000010.devfreq_mif/available_frequencies
+    chown root system /sys/devices/platform/17000010.devfreq_mif/devfreq/17000010.devfreq_mif/scaling_devfreq_min
+    chown root system /sys/devices/platform/17000010.devfreq_mif/devfreq/17000010.devfreq_mif/scaling_devfreq_max
+    chown system system /sys/module/cpuidle/parameters/off
+    chmod 0664 /sys/module/cpuidle/parameters/off
+
+on boot
+    chmod 0664 /sys/kernel/mm/vmscan/mem_boost_mode
+    chown system system /sys/kernel/mm/vmscan/mem_boost_mode
+    chmod 0664 /sys/kernel/mm/vmscan/am_app_launch
+    chown system system /sys/kernel/mm/vmscan/am_app_launch

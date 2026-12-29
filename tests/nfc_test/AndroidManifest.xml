@@ -1,0 +1,15 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="r930.tag" android:versionCode="1" android:versionName="1">
+  <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="34"/>
+  <uses-permission android:name="android.permission.NFC"/>
+  <uses-feature android:name="android.hardware.type.watch"/>
+  <application android:label="NFC tag test" android:allowBackup="false">
+    <meta-data android:name="com.google.android.wearable.standalone" android:value="true"/>
+    <activity android:name=".Main" android:exported="true" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+    <service android:name=".Card" android:exported="true" android:permission="android.permission.BIND_NFC_SERVICE">
+      <intent-filter><action android:name="android.nfc.cardemulation.action.HOST_APDU_SERVICE"/></intent-filter>
+      <meta-data android:name="android.nfc.cardemulation.host_apdu_service" android:resource="@xml/card"/>
+    </service>
+  </application>
+</manifest>

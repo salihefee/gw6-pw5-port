@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SM-R930 port: no update for a Pixel may be installed here. Settings > System > System updates turns grey ("unavailable"), as Pixel's settings app does itself
+     when nothing answers. Only the page that Settings opens; the one that Google Play services opens itself stays. -->
+<config>
+    <component-override package="com.google.android.gms">
+        <component class="com.google.android.gms.update.SystemUpdateWearableActivity" enabled="false" />
+    </component-override>
+</config>
