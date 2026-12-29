@@ -473,6 +473,37 @@ Q(
     [],
     count(time=0, said=0, sent=0),
 )
+# "late" and the event at the same second: the timer of every minute reads the clocks too
+Q(  # paused between reading the two clocks: not a changed clock
+    "paused_check",
+    [
+        [
+            (0, "screen", 4),
+            *[
+                (t, *x)
+                for t in range(630, 3000, 300)
+                for x in (("late", 2), ("resume", 1))
+            ],
+            E(H),
+        ]
+    ],
+    [],
+    count(time=0, said=0, sent=0),
+)
+Q(  # the same while the time is sent: sent once, and remembered correctly
+    "paused_sending",
+    [
+        [
+            (0, "screen", 4),
+            (630, "late", 9),
+            (630, "clock", 5000),
+            *[(t, "resume", 1) for t in range(900, 3000, 300)],
+            E(H),
+        ]
+    ],
+    [],
+    count(time=1, said=1, sent=1),
+)
 Q(
     "clock_moved",
     [

@@ -8,6 +8,8 @@ static int simSpeed = 6000, simDead, simBat = 80, simCharge, simWorn = 1, simLig
            simListener, simLocked, simWarm;
 static ll simFree = 7000000;
 static __thread ll simPlay;
+static __thread int simClock = -1;  // the clock this thread read last
+static int simLate;                 // so many times: a pause before reading the other clock
 static int simSet = -1, simResumes, simDev[4] = {0, 0, 1, 0};
 static int device_(int* v) {
     if (getenv("SIM_NOSTATE")) return 0;
@@ -23,6 +25,11 @@ static ll raw(void) {
     return t.tv_sec * 1000000LL + t.tv_nsec / 1000;
 }
 static ll now(int c) {
+    if (simClock >= 0 && c != simClock && simLate > 0) {
+        simLate--;
+        usleep(1000);
+    }
+    simClock = c;
     ll v = (raw() - sim0) * simSpeed / 1000;
     return c == CLOCK_REALTIME ? simPlay ? simPlay : simWall + v : v + 1000;
 }
@@ -164,6 +171,8 @@ static void* script(void* u) {
         } else if (!strcmp(w, "clock")) {
             simWall += v;
             simclock();
+        } else if (!strcmp(w, "late")) {
+            simLate = v;
         } else if (!strcmp(w, "resume")) {
             for (int k = 0; k < v; k++) {
                 simResumes++;

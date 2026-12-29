@@ -409,17 +409,28 @@ static ll offset(void) {
     localtime_r(&x, &l);
     return l.tm_gmtoff * 1000LL;
 }
-static ll skew(void) {
-    return now(CLOCK_REALTIME) - now(CLOCK_BOOTTIME);
+/** UTC and time since boot of the same moment. Read again if something came between, such as the
+ * watch falling asleep: else that would look like a changed clock. */
+static void clocks(ll* utc, ll* boot) {
+    ll before;
+    do {
+        before = now(CLOCK_BOOTTIME);
+        *utc = now(CLOCK_REALTIME);
+        *boot = now(CLOCK_BOOTTIME);
+    } while (*boot - before >= 500);  // two such reads differ by less than the 1000 in moved()
 }
 /** The kernel also reports a changed clock at every waking from sleep; true only if it really
  * moved. */
 static int moved(void) {
-    ll d = skew() - ahead;
+    ll w, b;
+    clocks(&w, &b);
+    ll d = w - b - ahead;
     return d > 1000 || d < -1000;
 }
 static int clockset(int say) {  // like stock's TimeSync.java
-    ll w = now(CLOCK_REALTIME);
+    ll w;
+    clocks(&w, &clockAt);
+    ahead = w - clockAt;
     time_t x = w / 1000;
     struct tm g;
     gmtime_r(&x, &g);
@@ -427,8 +438,6 @@ static int clockset(int say) {  // like stock's TimeSync.java
     uint8_t a[7] = {54, 14, g.tm_hour, g.tm_min, g.tm_sec, ms, ms >> 8},
             b[6] = {54, 55, z, z >> 8, z >> 16, z >> 24};
     int r = call(4, 12, 0, a, 7), q = call(4, 12, 0, b, 6);
-    clockAt = now(CLOCK_BOOTTIME);
-    ahead = w - clockAt;
     if (say || r || q)
         ev("clock sent %02d:%02d:%02d UTC, zone %d s: %d %d", g.tm_hour, g.tm_min, g.tm_sec,
            z / 1000, r, q);

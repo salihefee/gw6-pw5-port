@@ -3,7 +3,7 @@
 P=/data/local/tmp/r930shim
 A=/data/local/tmp/r930auto
 D=/data/system/r930spo2
-N=9b6e238d1afb050f2f804f8082f846bb6642a62751f3249a8182ba425c746bfb
+N=1da76054e436a7027c9c76983df70d5c462c9e385e84d5470b59ff7e9aa269b3
 exec >$P/install.log 2>&1
 moved=
 c1=
