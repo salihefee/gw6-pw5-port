@@ -9,16 +9,20 @@ secret = "build/add"           # hotspot password, shell token, adb key: never i
 [tools] # newest one that is installed
 CC = "~/Android/Sdk/ndk/28*/toolchains/llvm/prebuilt/linux-x86_64/bin/armv7a-linux-androideabi33-clang"
 DEXDUMP = "~/Android/Sdk/build-tools/36*/dexdump"
+AAPT2 = "~/Android/Sdk/build-tools/36*/aapt2"
+APKSIGNER = "~/Android/Sdk/build-tools/36*/apksigner"
+ANDROID_JAR = "~/Android/Sdk/platforms/android-37.0/android.jar"
 
 [inputs]
 "firmware/pixel5/system.img" = "3670e9dad7892ab235881f30394d5633e30efd5860f6d4d6105ea15510a39a5e"
 "firmware/pixel5/system_ext.img" = "8baa3e70d4fc01ed1e648fee4135f3a78c61e36cacc8c864854f2b1c408ee541"
 "firmware/pixel5/product.img" = "741af9bb94274261def0d979d321c3278587bd5fb1e649cb4f80cf12976fb07b"
-"build/vendor.img" = "46dc3cb1c342e288188e042ee1d1a940b5099c5986fbb5a63a31d2d9220db712"                         # as in Samsung's super
+"build/vendor.img" = "46dc3cb1c342e288188e042ee1d1a940b5099c5986fbb5a63a31d2d9220db712"                                             # as in Samsung's super
 "firmware/samsung/parts/odm.img" = "5d7d1b1c59771f6c33c2cc1d657c4200dd96c9f674c49514552b50d705a09059"
 "firmware/samsung/parts/vbmeta.img" = "b66bfb8432d11d995f26a0fa2028f809a3aa0021c9888b180837e24ce96e4386"
 "firmware/samsung/parts/vbmeta_system.img" = "714bea0bcf98fe7f6da731512960a6f281e7f7562763e1ddc22f3e5ea782c991"
 "firmware/samsung/parts/vendor_boot.img" = "463e6bc012d03243eaebb82c05e4aaa7293bd4d3d853c40f931498972a30b03a"
+"firmware/samsung/x/system/system/framework/framework-res.apk" = "e1575b7a0b7ccb0ef20dbd53aab1c52d3567c76fa1a5285d3bd4f17db588a45b"
 
 [partitions.system]
 image = "firmware/pixel5/system.img"

@@ -1,7 +1,7 @@
 #!/usr/bin/python3 -I
 """Builds the images of a target from the original firmware in one go. Never flashes and never touches a watch.
 usage: engine/build.py <target> <new work dir>      e.g. engine/build.py r930 build/from_original
-Every change is declared in patches/NN-name/patch.toml; whatever differs from the originals and is not declared stops the build.
+Every change is declared in targets/<target>/patches/NN-name/patch.toml; whatever differs from the originals and is not declared stops the build.
 patch.toml: remove = [places]; [[dir]] to; [[build]] run = [command]; [[file]] to, from, plus optional changes (see change()).
 Places are partition:/path. Sources are pixel:, samsung: (unpacked firmware), repo:, patch: (the patch's own folder), out: (made by [[build]]), secret:, orig: (the file at "to")."""
 
@@ -233,11 +233,7 @@ def add(p, x, mode, gid, label, data, n):
     new[p][x] = data
 
 
-PATCHES = sorted(
-    os.path.dirname(x)
-    for x in glob.glob(R + "/patches/*/patch.toml")
-    if tomllib.load(open(x, "rb")).get("target", sys.argv[1]) == sys.argv[1]
-)
+PATCHES = sorted(os.path.dirname(x) for x in glob.glob(T + "/patches/*/patch.toml"))
 conf = {d: tomllib.load(open(d + "/patch.toml", "rb")) for d in PATCHES}
 
 
@@ -257,7 +253,7 @@ for d, c in conf.items():
     n = os.path.basename(d)
     done = 0
     built[d].result()
-    if bad := set(c) - {"name", "why", "target", "remove", "dir", "build", "file"}:
+    if bad := set(c) - {"name", "why", "remove", "dir", "build", "file"}:
         die(n, "unknown keys", bad)
     for s in c.get("remove", []):
         p, x = place(s)

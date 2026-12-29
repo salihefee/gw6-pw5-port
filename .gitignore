@@ -9,7 +9,6 @@
 !/LICENSE
 !/engine/
 !/targets/
-!/patches/
 !/docs/
 /docs/*
 !/docs/BUILD_SYSTEM_DESIGN.md
@@ -65,6 +64,19 @@
 /src/bt_offload/test/*
 !/src/bt_offload/test/inc/
 !/src/bt_offload/test/mock.c
+!/src/bright/
+/src/bright/*
+!/src/bright/display_id_4633128672291735937.xml
+!/src/ovl14/
+/src/ovl14/*
+!/src/ovl14/overlay.py
+!/src/ovl14/net/
+!/src/ovl14/fw/
+/src/ovl14/fw/*
+!/src/ovl14/fw/AndroidManifest.xml
+!/src/ovl14/fw/res/
+/src/ovl14/fw/res/*
+!/src/ovl14/fw/res/values/
 !/src/clockfix/
 /src/clockfix/*
 !/src/clockfix/dis.py
@@ -191,5 +203,6 @@
 *.bak
 *.idsig
 *.keystore
+*.jks
 *.tar*
 __pycache__/

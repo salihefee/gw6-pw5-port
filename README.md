@@ -4,7 +4,7 @@ An experimental port of Google's Pixel Watch 5 system (Wear OS, Android 17) to t
 Pixel's `system`, `system_ext` and `product` run on Samsung's kernel and `vendor`. Small programs and libraries in this repository translate between the two.
 
 > **State: works on one watch, in daily use. This repository alone is not enough to build an image.**
-> The build system makes all images from the original firmware with one command, but you must supply the firmware and a few more files:
+> The build system makes all images from the original firmware with one command, but you must supply the firmware and your own debug secrets:
 > [Building](#building). Images made this way match the ones made the old way file by file, but have not been started on a watch yet.
 
 Not affiliated with or endorsed by Google, Samsung or Fitbit. Their names are used only to say what this works with.
@@ -33,10 +33,11 @@ heart rate, steps, sleep and night blood oxygen. Not checked or incomplete: work
 | `src/power/aod` | lets the processor sleep during the always-on display; also builds `wear-service.jar` |
 | `src/devstate`, `src/sensor_xlate`, `src/hr_keep` | touch chip state, tilt sensor translation, wrist detector |
 | `src/bt_offload` | Bluetooth audio through Samsung's audio chip |
+| `src/ovl14`, `src/bright` | two resource overlays (the power figures are read from Samsung's firmware during the build) and the brightness curve |
 | `src/clockfix`, `src/gps_fix`, `src/data_fix`, `build/tools/dexpatch` | small patches applied to files you supply yourself |
 | `engine` | the build system: `build.py` makes the images, `compare.py` compares two builds file by file |
 | `targets/r930` | this watch: checksums of the original firmware, partitions, boot image |
-| `patches` | the changes to the firmware, one folder per topic |
+| `targets/r930/patches` | the changes to the firmware for this watch, one folder per topic |
 | `build/add/v16fix` | start scripts and properties the patches install |
 | `build/scripts_v16` | the old build and check scripts (from the images of the version before) |
 | `build/tools` | wireless flasher for Samsung's download mode, root shell client, SELinux policy compile check |
@@ -56,10 +57,9 @@ You need:
 
 - **The firmware, from its makers.** Which files, where they lie and their checksums: `targets/r930/target.toml`. The images also have to be unpacked
   into `firmware/pixel5/x` and `firmware/samsung/x`, one folder per partition. There is no script for that yet.
-- **Three files that are not published** because they hold Samsung's values or are ready-made: `src/ovl14/R930fw.apk` and `R930net.apk` (small resource
-  overlays) and `src/bright/display_id_4633128672291735937.xml` (brightness curve).
 - **Your own secrets for the debug parts** in `build/add`: `wpa.conf`, `shell_token`, `adb_keys`. The debug parts are always built in; there is no switch yet.
-- **Tools:** Python 3.11 or newer, Java, the Android SDK build tools 36, a platform and NDK 28, smali and baksmali, e2fsprogs, erofs-utils, patchelf, lz4,
+  The build creates one more file there, `overlay.jks`, the key that signs the two overlays. Keep it: another key gives another `product` image.
+- **Tools:** Python 3.11 or newer, Java, the Android SDK build tools 36, platform 37.0 and NDK 28, smali and baksmali, e2fsprogs, erofs-utils, patchelf, lz4,
   mkbootimg, lpmake.
 
 ## Code format

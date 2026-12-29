@@ -16,14 +16,14 @@ Building from the original firmware in one go is the condition for a useful open
     port                    the one command: check-inputs, build, verify, test
     engine/                 general code, no device names in it
     sources/pixelwatch5/    where Pixel's firmware comes from, checksums
-    targets/r930/           partition sizes, package format, checksums of Samsung's firmware, order of patches
-    patches/NN-name/        one change each: patch.conf, files, properties, policy rules (format below)
+    targets/r930/           partition sizes, package format, checksums of Samsung's firmware
+    targets/r930/patches/NN-name/   one change each: patch.toml and files
     components/             today's src/: the programs, libraries and Java classes the patches install
     debug/                  the debug kit: boot log, root shell, rescue Wi-Fi, log collector. Off unless asked for
     tools/  tests/  docs/
     workspace/              never in git: firmware, secrets, logs, finished builds
 
-Patches for one watch only carry `target=r930` in their `patch.conf`. No second level of folders until there is a second watch.
+Patches belong to their watch: nearly all know Samsung's files and byte positions. If a second watch shares one, decide then where shared patches go.
 
 ### Order of work
 
@@ -45,12 +45,13 @@ Patches for one watch only carry `target=r930` in their `patch.conf`. No second 
 - **Repeatable:** two builds give the same checksum for every image. Needed: fixed times, and `smali -j 1` in `src/power/aod/build.py` (with several threads the order in the jar was random).
 - **Stops on bad input:** nine cases tested (wrong original, two patches writing one file, missing folder, no label rule, nothing to remove, wrong or missing checksum, text not found, unknown key).
 - **Origins now known for every file.** Two were in no script before: Pixel's `audio.bluetooth.default.so` and `libbluetooth_audio_session_aidl.so` with `patchelf --add-needed libr930hash.so`.
-- **Still open:** the two overlay APKs are taken ready-made (signed with a test key; their power profile holds Samsung's values); the brightness file is taken ready-made; `r930.cil` and `build.prop` mix debug and normal parts (step 3); the policy is not compiled by the engine (its rules equal the checked ones); no Odin package. The comparison shows equal files, not that this build was started on a watch.
+- **Still open:** `r930.cil` and `build.prop` mix debug and normal parts (step 3); the policy is not compiled by the engine (its rules equal the checked ones); no Odin package. The comparison shows equal files, not that this build was started on a watch.
 
 ### Found while preparing the repository
 
 - Building `wear-service.jar` twice from the same source gave different checksums. Solved in step 1.
-- Files that are Google's or Samsung's with a small change (`privapp-permissions-pdms.xml`, `system_ext_sepolicy.cil`, `fstab.s5e5515`, `vendor_mac_permissions.xml`, audio policy) must become "take the original and change this", because the files can't be published. Done in `patches/`.
+- Files that are Google's or Samsung's with a small change (`privapp-permissions-pdms.xml`, `system_ext_sepolicy.cil`, `fstab.s5e5515`, `vendor_mac_permissions.xml`, audio policy) must become "take the original and change this", because the files can't be published. Done in `targets/r930/patches/`.
+- The two overlays are built during the build; the power profile is Samsung's with three entries renamed for Pixel's system (`screen.on` to `screen.on.display0` and so on).
 
 The earlier design follows. Where it differs, the text above counts.
 
