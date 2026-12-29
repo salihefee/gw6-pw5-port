@@ -1,0 +1,16 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
+# SM-R930 port: root shell on 127.0.0.1 only (adb forward), asks for the key in /system/etc/r930/shell_token. Nothing runs until
+# debug.r930.shell is 1. adb may set it, apps may not; a restart forgets it.
+service r930sh /system/bin/nc -s 127.0.0.1 -p 2323 -L /system/bin/sh /system/etc/r930/shell.sh
+    user root
+    group root system log wifi shell
+    seclabel u:r:r930sh:s0
+    disabled
+
+on property:debug.r930.shell=1
+    start r930sh
+
+on property:debug.r930.shell=0
+    stop r930sh

@@ -1,0 +1,26 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
+name = "Touch bezel app"
+why = "Pixel's system has no switch for the touch bezel, so the port brings a small app with one button."
+
+[[build]]
+run = [
+  "env",
+  "GRADLE=${GRADLE}",
+  "bash",
+  "src/bezel_app/build.sh",
+  "${OUT}/bezel.apk",
+]
+
+[[dir]]
+to = "product:/priv-app/R930Bezel"
+
+[[file]]
+to = "product:/priv-app/R930Bezel/R930Bezel.apk"
+from = "out:bezel.apk"
+
+# lets the app write the setting without the command over adb
+[[file]]
+to = "product:/etc/permissions/privapp-permissions-r930.bezel.xml"
+from = "patch:privapp-permissions-r930.bezel.xml"

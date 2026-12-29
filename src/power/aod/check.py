@@ -109,6 +109,7 @@ H = "".join(
         "R930AodSys",
         "R930State",
         "R930State$1",
+        "R930Water",
         "R930State$Mode",
         "R930State$$ExternalSyntheticLambda0",
         "R930Age",
@@ -121,6 +122,11 @@ H = "".join(
         "R930Energy$Out",
     )
 )
+N = "Lcom/google/wear/services/submersion/SubmersionNotifier;"
+SDK = {
+    (N, "<init>", "Landroid/content/Context;)V"),
+    (N, "notifySubmersionLevel", "I)V"),
+}
 bad = 0
 for cl, mem, ty in set(re.findall(r"(L[\w/$]+;|\[L[\w/$]+;)->([\w<>$]+)[:(](\S*)", H)):
     if not re.match(r"L(vendor|com/google|com/android/clockwork)", cl):
@@ -129,6 +135,8 @@ for cl, mem, ty in set(re.findall(r"(L[\w/$]+;|\[L[\w/$]+;)->([\w<>$]+)[:(](\S*)
         k != "_hdr" and k[0] == mem and (k[1] == ty or k[1] == "(" + ty)
         for k in B.get(cl, {})
     )
+    # in wear-sdk.jar; signatures read there
+    ok |= (cl, mem, ty) in SDK
     bad += not ok
     if not ok:
         print("UNRESOLVED", cl, mem, ty)

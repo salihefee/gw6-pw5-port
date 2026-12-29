@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Salih Efe Ergür -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- as in the Pixel Watch 5's odm partition -->
+<resources>
+    <bool name="config_supportWaterEjection">true</bool>
+</resources>

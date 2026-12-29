@@ -36,6 +36,10 @@ SOFTWARE.
 - `src/bt_offload/test/inc/android/*.h`: headers with their original notices
 - `src/bridge/hub/odm/etc/permissions/android.hardware.context_hub.xml`
 
+## Google's Material Symbols: Apache License 2.0
+
+- `src/bezel_app/app/src/main/res/drawable/touch.xml`: the icon `touch_app` from <https://github.com/google/material-design-icons>
+
 ## Without a notice of ours
 
 - `src/bridge/shim/stubs`: only names and signatures of Android's and Google's classes, needed to compile against them

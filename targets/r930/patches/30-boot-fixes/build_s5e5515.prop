@@ -1,6 +1,13 @@
 # SM-R930 (ro.boot.hardware=s5e5515): use the 41 mm Pixel Watch 5 Bluetooth/Wi-Fi profile
 import /product/etc/build_godric_btwifi.prop
 
+# SM-R930: where the buttons are, for the hints on screen (pixels, 432x432; the profile above has Pixel's).
+# 27 degrees above and below 3 o'clock. power = top button, stem_primary = bottom button
+ro.power.location.x=408
+ro.power.location.y=118
+ro.stem_primary.location.x=408
+ro.stem_primary.location.y=314
+
 # SM-R930: Samsung vendor has HIDL HALs, keep hwservicemanager running
 hwservicemanager.always_sets_disabled=false
 

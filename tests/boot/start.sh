@@ -201,13 +201,8 @@ old='mkdir -p $W/dev/r930cache/recovery; for k in 1 2 3 4; do echo o > $W/dev/r9
   has "hardware name: not s5e5515"
   done_
 ) &
-(
-  run rootshell sh 0
-  has "nc -s 127.0.0.1 -p 2323 -L /system/bin/sh /system/etc/r930/shell.sh"
-  done_
-) &
 wait
-# the init files, of a build with and without the debug kit
+# the init files, of a build without extras, with the root shell, with the debug kit
 init() {
   what=$1
   shift
@@ -221,16 +216,27 @@ init() {
   done < <(grep -hoE '/r930[a-z]+\.sh [a-z]+$' <<<"$X" | tr -d /)
   [ $(grep -E '^service' <<<"$X" | sort | uniq -d | wc -l) = 0 ] || e="$e double service"
   for d in $(grep -ho 'seclabel u:r:[a-z0-9]*' <<<"$X" | cut -d: -f3 | sort -u); do
-    grep -qhx "(type $d)" $A/20-samsung-base/r930.cil $([ $what = debug ] && echo $A/90-debug/r930dbg.cil) || e="$e no domain $d"
+    grep -qhx "(type $d)" $A/20-samsung-base/r930.cil $([ $what != normal ] && echo $A/80-root-shell/r930sh.cil) $([ $what = debug ] && echo $A/90-debug/r930dbg.cil) || e="$e no domain $d"
   done
+  on=$(sed -n '/^on boot$/,/^$/p' <<<"$X" | grep -c 'setprop debug.r930.shell 1')
+  if [ $what != normal ]; then
+    # started by the switch only, one way each
+    [ "$(sed -n '/^on property:debug.r930.shell=1$/,/^$/p' <<<"$X" | grep -c 'start r930sh$')" = 1 ] && [ $(grep -c 'start r930sh$' <<<"$X") = 1 ] || e="$e root shell not started by its switch alone"
+    [ "$(sed -n '/^on property:debug.r930.shell=0$/,/^$/p' <<<"$X" | grep -c 'stop r930sh$')" = 1 ] || e="$e root shell not stopped by its switch"
+    [ "$(sed -n '/^service r930sh /,/^$/p' <<<"$X" | grep -c '^    disabled$')" = 1 ] || e="$e root shell not off by itself"
+    grep -q '^service r930sh /system/bin/nc -s 127.0.0.1 -p 2323 -L /system/bin/sh /system/etc/r930/shell.sh$' <<<"$X" || e="$e root shell reachable from outside"
+  fi
   if [ $what = debug ]; then
-    [ "$(sed -n '/^on boot$/,/^$/p' <<<"$X" | grep -c 'start r930sh')" = 1 ] && [ $(grep -c 'start r930sh' <<<"$X") = 1 ] || e="$e root shell not after init.rc's on boot"
+    [ $on = 1 ] || e="$e root shell not after init.rc's on boot"
   else
     # nothing of the kit may be left in a build without it
-    grep -qE 'r930dbg|r930sh|adb|shell_token|wpa' < <(grep -v '^ *#' <<<"$X$S") && e="$e debug parts"
-    grep -vE '^;' $A/20-samsung-base/r930.cil | grep -q r930dbg && e="$e debug domain"
+    grep -q 'setprop debug.r930.shell' <<<"$X" && e="$e root shell switched on"
+    grep -qE 'r930dbg|adb|wpa' < <(grep -v '^ *#' <<<"$X$S") && e="$e debug parts"
+    [ $what = normal ] && grep -qE 'r930sh|shell_token' < <(grep -v '^ *#' <<<"$X$S") && e="$e root shell"
+    grep -vE '^;' $A/20-samsung-base/r930.cil | grep -qE 'r930dbg|r930sh' && e="$e debug domain"
   fi
   [ -z "$e" ] && echo "PASS init files $what" || echo "FAIL init files $what:$e"
 }
-init normal $A/[1-8]*/*.rc
+init normal $A/[1-7]*/*.rc
+init shell $A/[1-8]*/*.rc
 init debug $A/*/*.rc

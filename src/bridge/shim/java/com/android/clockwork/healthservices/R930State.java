@@ -25,12 +25,15 @@ import java.util.function.Consumer;
  * (system_server; stock: TimeSync, PowerSave, Position and SemInputDeviceManagerService) and
  * published as one property, on which r930night (sensor chip) and r930touch (touch chip) wait. No
  * polling. debug.r930.state = "bedtime saver button wrist plugged touch". The screen state has
- * Android's own property, debug.tracing.screen_state.
+ * Android's own property, debug.tracing.screen_state. debug.r930.bezel = touch bezel, for
+ * r930touch.
  */
 final class R930State extends ContentObserver implements Runnable {
-    static final String PROPERTY = "debug.r930.state";
+    static final String PROPERTY = "debug.r930.state", BEZEL_PROPERTY = "debug.r930.bezel";
     /** Pixel's names for Samsung's wrist and button positions, and Touch-to-wake. */
     static final String POSITION = "wear_wrist_orientation_mode", TOUCH = "ambient_touch_to_wake";
+    /** Samsung's own setting and default (on); Pixel's Settings has no switch for it. */
+    static final String BEZEL = "setting_touch_bezel_on";
     private static R930State sState;
 
     private final Context context;
@@ -42,7 +45,7 @@ final class R930State extends ContentObserver implements Runnable {
     private final R930Age age = new R930Age();
     private final R930Heat heat = new R930Heat(BackgroundThread.getHandler());
     private int plugged;
-    private String last;
+    private String last, lastBezel;
 
     private R930State(Context c, Handler h) {
         super(h);
@@ -69,7 +72,7 @@ final class R930State extends ContentObserver implements Runnable {
 
     /**
      * Hook: the health service hears of the start phases. From 500 on all services are there, the
-     * mode service too; the driver may be reached before it is.
+     * mode service too; the driver may be reached before it is. 1000: the start is complete.
      */
     static void phase(int phase) {
         if (phase < 500)
@@ -82,6 +85,8 @@ final class R930State extends ContentObserver implements Runnable {
                     s.bedtime.listen();
                     s.saver.listen();
                 });
+            if (phase >= 1000)
+                R930Water.start();
         } catch (Throwable t) {
             Log.e(R930Spo2.TAG, "phase", t);
         }
@@ -133,7 +138,7 @@ final class R930State extends ContentObserver implements Runnable {
         heat.start();
         try {
             ContentResolver r = context.getContentResolver();
-            for (String n : new String[] {POSITION, TOUCH})
+            for (String n : new String[] {POSITION, TOUCH, BEZEL})
                 r.registerContentObserver(Settings.Global.getUriFor(n), false, this);
             // Android's battery report, not "power connected": that one does not come if the watch
             // starts on the charger. It is only looked at, it wakes nothing.
@@ -179,11 +184,17 @@ final class R930State extends ContentObserver implements Runnable {
             String s = text(bedtime.on ? 1 : 0, saver.on ? 1 : 0,
                     Settings.Global.getInt(r, POSITION, 0), plugged,
                     Settings.Global.getInt(r, TOUCH, 1));
-            if (s.equals(last))
-                return;
-            SystemProperties.set(PROPERTY, s);
-            last = s;
-            Log.i(R930Spo2.TAG, "state " + s);
+            if (!s.equals(last)) {
+                SystemProperties.set(PROPERTY, s);
+                last = s;
+                Log.i(R930Spo2.TAG, "state " + s);
+            }
+            String b = Settings.Global.getInt(r, BEZEL, 1) != 0 ? "1" : "0";
+            if (!b.equals(lastBezel)) {
+                SystemProperties.set(BEZEL_PROPERTY, b);
+                lastBezel = b;
+                Log.i(R930Spo2.TAG, "touch bezel " + b);
+            }
         } catch (Throwable t) {
             Log.e(R930Spo2.TAG, "state", t);
         }

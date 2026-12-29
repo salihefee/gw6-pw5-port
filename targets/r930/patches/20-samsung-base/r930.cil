@@ -2,8 +2,8 @@
 ; SPDX-License-Identifier: GPL-3.0-only
 
 ; SM-R930 port: the rules added at the end of Pixel's system_ext_sepolicy.cil.
-; Our start scripts. r930script: rules for all of them; r930boot: the jobs every build needs (r930boot.rc). The debug kit adds its own domain
-; (r930dbg.cil). Permissive: they write to places in /sys, /dev and the property memory that no rule of Pixel's or Samsung's covers.
+; Our start scripts. r930script: rules for all of them; r930boot: the jobs every build needs (r930boot.rc). The root shell and the debug kit add their own domains
+; (r930sh.cil, r930dbg.cil). Permissive: they write to places in /sys, /dev and the property memory that no rule of Pixel's or Samsung's covers.
 (typeattribute r930script)
 (type r930boot)
 (roletype r r930boot)

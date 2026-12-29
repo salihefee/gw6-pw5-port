@@ -1,0 +1,26 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
+name = "Root shell, off until it is asked for"
+why = "To look at and repair a running watch without a new flash. Built in with --root-shell and --debug, never without."
+option = "root-shell"
+
+[[file]]
+to = "system:/system/etc/init/r930sh.rc"
+from = "patch:r930sh.rc"
+
+[[file]]
+to = "system:/system/etc/r930/shell.sh"
+from = "patch:shell.sh"
+
+[[file]]
+to = "system:/system/etc/r930/shell_token"
+from = "secret:shell_token"
+mode = "440"
+gid = 2000
+
+# "built:" is the file as the patches before left it
+[[file]]
+to = "system_ext:/etc/selinux/system_ext_sepolicy.cil"
+from = "built:"
+append = "patch:r930sh.cil"

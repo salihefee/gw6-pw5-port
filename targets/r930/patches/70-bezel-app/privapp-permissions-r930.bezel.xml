@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Salih Efe Ergür -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<permissions>
+    <privapp-permissions package="r930.bezel">
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+    </privapp-permissions>
+</permissions>

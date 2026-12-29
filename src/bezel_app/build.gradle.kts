@@ -1,0 +1,7 @@
+// Copyright (C) 2026 Salih Efe Ergür
+// SPDX-License-Identifier: GPL-3.0-only
+
+plugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.compose.compiler) apply false
+}

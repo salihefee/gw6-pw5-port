@@ -7,6 +7,7 @@ import android.os.*;
 import android.util.Log;
 import java.lang.reflect.*;
 import java.nio.file.*;
+import java.util.*;
 /** The heat limit, through the real R930State. java B <new dir> */
 public class B {
     static int n, bad;
@@ -40,6 +41,144 @@ public class B {
         System.out.println((b ? "PASS " : "FAIL ") + s);
         if (!b)
             System.out.println("   cpu " + rd("cpu") + " gpu " + rd("gpu") + " log " + Log.all);
+    }
+    /**
+     * Android's heat service and the screen's part of it, with the numbers of our display file:
+     * only this type and this name count, only a new level is passed on.
+     */
+    public static class Thermal {
+        final Map<String, Temperature> map = new HashMap<>();
+        final List<Integer> seen = new ArrayList<>();
+        final Map<Integer, Float> cap = new TreeMap<>();
+        String name;
+        boolean broken;
+        final IBinder binder = new IBinder() {
+            @Override
+            public String toString() {
+                return "thermal " + map;
+            }
+        };
+        Thermal(String xml) throws Exception {
+            var x = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+                            .newDocumentBuilder()
+                            .parse(new java.io.File(xml));
+            var s = (org.w3c.dom.Element) x.getElementsByTagName("tempSensor").item(0);
+            ok("display file: Android would listen to the type DISPLAY",
+                    s.getElementsByTagName("type").item(0).getTextContent().equals("DISPLAY"));
+            name = s.getElementsByTagName("name").item(0).getTextContent();
+            var l = x.getElementsByTagName("brightnessThrottlingPoint");
+            for (int i = 0; i < l.getLength(); i++) {
+                var e = (org.w3c.dom.Element) l.item(i);
+                cap.put(List.of("none", "light", "moderate")
+                                .indexOf(e.getElementsByTagName("thermalStatus")
+                                                .item(0)
+                                                .getTextContent()),
+                        Float.parseFloat(
+                                e.getElementsByTagName("brightness").item(0).getTextContent()));
+            }
+        }
+        public final void onTemperatureChanged(Temperature t, boolean send) {
+            if (broken)
+                throw new IllegalStateException("test");
+            Temperature old = map.put(t.name, t);
+            if ((old == null || old.status != t.status) && t.type == Temperature.TYPE_DISPLAY
+                    && t.name.equals(name))
+                seen.add(t.status);
+        }
+        /** The panel's step for full brightness, as the lights driver makes it. */
+        int panel() {
+            float f = 1;
+            int now = seen.isEmpty() ? 0 : seen.get(seen.size() - 1);
+            for (var e : cap.entrySet())
+                if (e.getKey() <= now)
+                    f = e.getValue();
+            int a = Math.round(1 + f * 254);
+            return a <= 212 ? (a * 255 + 106) / 212 : 255 + (a - 212) * 8;
+        }
+    }
+    static Thermal th;
+    static void look(int t) throws Exception {
+        ap(t);
+        Handler.forward(10000);
+    }
+    static void screen(String xml) throws Exception {
+        files();
+        th = new Thermal(xml);
+        ServiceManager.thermal = th.binder;
+        boot(365, 9000000);
+        Handler.forward(300000);
+        look(389);
+        ok("screen: 38.9 leaves it at 599", th.panel() == 599 && th.seen.isEmpty());
+        look(390);
+        ok("39.0: at most step 489, and not much below", th.panel() <= 489 && th.panel() > 481);
+        look(409);
+        look(351);
+        look(350);
+        ok("40.9 and down to 35.0: stays", th.seen.equals(List.of(1)));
+        look(349);
+        ok("34.9: free", th.panel() == 599);
+        look(410);
+        ok("41.0 at once: at most step 369, and not much below",
+                th.panel() <= 369 && th.panel() > 361 && th.seen.equals(List.of(1, 0, 2)));
+        look(370);
+        ok("37.0: stays", th.panel() <= 369);
+        look(369);
+        ok("36.9: one step up", th.panel() > 481 && th.panel() <= 489);
+        look(410);
+        look(340);
+        ok("41.0 and then 34.0: free at once", th.panel() == 599);
+        look(395);
+        bat(340);
+        int r = Handler.ran;
+        look(360);
+        ok("battery cool, screen still limited: goes on looking", Handler.ran > r);
+        ap(-1);
+        Files.delete(d.resolve("ap"));
+        Handler.forward(20000);
+        ok("sensor gone: stays", th.panel() <= 489);
+        look(330);
+        r = Handler.ran;
+        Handler.forward(3600000);
+        ok("free, then nothing runs", th.panel() == 599 && Handler.ran == r);
+        ok("processor and graphics were left alone below 43.0", full());
+        // Samsung's own rule, step for step, against ours
+        Random z = new Random(1);
+        int[] trig = {370, 390, 410}, rel = {330, 350, 370};
+        int cur = 0, last = -999, ours = 0, wrong = 0;
+        for (int i = 0; i < 2000000; i++) {
+            int t = 300 + z.nextInt(160);
+            if (i % 3 != 0 && last > 0)
+                t = Math.max(300, last + z.nextInt(9) - 4);
+            if (t > last && cur < 2) {
+                int k = 3;
+                do k--;
+                while (k > cur && t < trig[k]);
+                cur = k;
+            } else if (t < last && cur > 0) {
+                int k = cur;
+                while (k > 0 && t < rel[k]) k--;
+                cur = k;
+            }
+            last = t;
+            ours = R930Heat.level(ours, t);
+            if (ours != cur)
+                wrong++;
+        }
+        ok("two million readings: same level as Samsung's findIndex()", wrong == 0);
+        boot(380, 9000000);
+        Handler.forward(300000);
+        look(400);
+        th.broken = true;
+        look(330);
+        ok("freeing fails: no crash, tried again", th.panel() <= 489 && !Handler.later.isEmpty());
+        th.broken = false;
+        Handler.forward(10000);
+        ok("and works the next time", th.panel() == 599);
+        ServiceManager.thermal = null;
+        look(440);
+        ok("no heat service: no crash, the processor is limited all the same", slow());
+        look(330);
+        ok("and freed", full());
     }
     static boolean slow() {
         return val("cpu").equals("1000000") && val("gpu").startsWith("267000");
@@ -101,9 +240,9 @@ public class B {
         Handler.forward(3600000);
         ok("cool battery: nothing runs in an hour",
                 Handler.ran == 0 && Handler.later.isEmpty() && full());
-        for (int t : new int[] {310, 350, 379}) bat(t);
+        for (int t : new int[] {310, 350, 364}) bat(t);
         Handler.forward(3600000);
-        ok("37.9: still nothing", Handler.ran == 0);
+        ok("36.4: still nothing", Handler.ran == 0);
         ap(429);
         bat(380);
         Handler.forward(60000);
@@ -139,11 +278,15 @@ public class B {
         ap(399);
         Handler.forward(10000);
         ok("39.9: full speed", full());
+        ap(349);
+        bat(364);
+        Handler.forward(10000);
         r = Handler.ran;
         Handler.forward(3600000);
         ok("then nothing runs any more", Handler.ran == r && Handler.later.isEmpty());
         ok("two lines in the log, not one per look",
-                Log.all.stream().filter(x -> x.contains("heat")).count() == 2);
+                Log.all.stream().filter(x -> x.contains("heat") && !x.contains("screen")).count()
+                        == 2);
         files();
         ap(450);
         boot(440, 20000);
@@ -203,6 +346,7 @@ public class B {
         Context.one.send(new Intent(Intent.ACTION_BATTERY_CHANGED).put("level", 49));
         Handler.forward(60000);
         ok("report without a temperature: nothing", Handler.ran == 0);
+        screen(z[1]);
         System.out.println(n - bad + " of " + n + " passed");
         System.exit(bad);
     }

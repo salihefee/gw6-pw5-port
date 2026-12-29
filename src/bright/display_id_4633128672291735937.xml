@@ -218,4 +218,20 @@
     </timing>
     <allowInLowPowerMode>false</allowInLowPowerMode>
   </highBrightnessMode>
+  <thermalThrottling>
+    <brightnessThrottlingMap>
+      <brightnessThrottlingPoint>
+        <thermalStatus>light</thermalStatus>
+        <brightness>0.9449</brightness>
+      </brightnessThrottlingPoint>
+      <brightnessThrottlingPoint>
+        <thermalStatus>moderate</thermalStatus>
+        <brightness>0.8858</brightness>
+      </brightnessThrottlingPoint>
+    </brightnessThrottlingMap>
+  </thermalThrottling>
+  <tempSensor>
+    <type>DISPLAY</type>
+    <name>r930-screen</name>
+  </tempSensor>
 </displayConfiguration>

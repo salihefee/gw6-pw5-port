@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 """Builds the images of a target from the original firmware in one go. Never flashes and never touches a watch.
-usage: engine/build.py <target> <new work dir> [--debug] [--package]      e.g. engine/build.py r930 build/out
---debug builds in the patches with option = "debug", --package also makes the file for the flasher.
+usage: engine/build.py <target> <new work dir> [--root-shell] [--debug] [--package]      e.g. engine/build.py r930 build/out
+--root-shell and --debug build in the patches with that option; --debug includes --root-shell. --package also makes the file for the flasher.
 Every change is declared in targets/<target>/patches/NN-name/patch.toml; whatever differs from the originals and is not declared stops the build.
 patch.toml: remove = [places]; [[dir]] to; [[build]] run = [command]; [[file]] to, from, plus optional changes (see change()).
 Places are partition:/path. Sources are pixel:, samsung: (unpacked firmware), repo:, patch: (the patch's own folder), out: (made by [[build]]), secret:, orig: (the file at "to"),
@@ -154,7 +154,9 @@ def expand(f, d):
 
 OPTIONS = {x[2:] for x in sys.argv[1:] if x.startswith("--")}
 ARGS = [x for x in sys.argv[1:] if not x.startswith("--")]
-if len(ARGS) != 2 or OPTIONS - {"debug", "package"}:
+if "debug" in OPTIONS:
+    OPTIONS.add("root-shell")
+if len(ARGS) != 2 or OPTIONS - {"root-shell", "debug", "package"}:
     sys.exit(__doc__)
 sys.excepthook = lambda t, e, b: (
     print("STOP:", e) if t is Stop else traceback.print_exception(t, e, b)

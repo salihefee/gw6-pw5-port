@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Salih Efe Ergür -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.r930.overlay.sysui"><uses-sdk android:minSdkVersion="34" android:targetSdkVersion="36"/><application android:hasCode="false"/><overlay android:targetPackage="com.google.android.apps.wearable.systemui" android:isStatic="true" android:priority="900"/></manifest>

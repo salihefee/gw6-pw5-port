@@ -125,8 +125,13 @@ public class A {
         System.out.println(n - bad + " of " + n + " passed");
         System.exit(bad);
     }
+    static String bezel(int times) {
+        java.util.List<String> b = SystemProperties.bezel;
+        return b.size() == times ? b.get(times - 1) : b.toString();
+    }
     static void modes() throws Exception {
         fresh("48160\n");
+        SystemProperties.bezel.clear();
         Modes m = new Modes();
         boot(80);
         ok("driver reached before the mode service is there: rest published, both 0",
@@ -182,6 +187,15 @@ public class A {
         c.getContentResolver().set("ambient_touch_to_wake", 0);
         Handler.run();
         ok("position and touch as before", st().equals("1 1 0 1 0 0"));
+        s = SystemProperties.all.size();
+        ok("touch bezel: on without a setting, said once", bezel(1).equals("1"));
+        c.getContentResolver().set("setting_touch_bezel_on", 0);
+        Handler.run();
+        ok("touch bezel off", bezel(2).equals("0"));
+        c.getContentResolver().set("setting_touch_bezel_on", 1);
+        Handler.run();
+        ok("touch bezel on again, the rest not published anew",
+                bezel(3).equals("1") && SystemProperties.all.size() == s);
         fresh("48160\n");
         m = new Modes();
         m.saver = true;

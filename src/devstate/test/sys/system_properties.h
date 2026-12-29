@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Salih Efe Ergür
 // SPDX-License-Identifier: GPL-3.0-only
 
-// stand-in for Android's properties: two of them, set by the test
+// stand-in for Android's properties: three of them, set by the test
 #include <pthread.h>
 #include <stdbool.h>
 #include <time.h>
@@ -12,7 +12,7 @@ typedef struct {
     uint32_t s;
     int set;
 } prop_info;
-extern prop_info P[2];
+extern prop_info P[3];
 extern pthread_mutex_t pm;
 extern pthread_cond_t pc;
 extern uint32_t area;
@@ -25,7 +25,7 @@ static inline uint32_t __system_property_area_serial(void) {
 static inline const prop_info* __system_property_find(const char* n) {
     pthread_mutex_lock(&pm);
     prop_info* r = 0;
-    for (int i = 0; i < 2; i++)
+    for (int i = 0; i < 3; i++)
         if (!strcmp(P[i].n, n) && P[i].set) r = &P[i];
     pthread_mutex_unlock(&pm);
     return r;
@@ -45,18 +45,18 @@ static inline void __system_property_read_callback(
     pthread_mutex_unlock(&pm);
     f(c, p->n, v, s);
 }
-// who waits for what: the test goes on when both threads have handled everything and wait again
+// who waits for what: the test goes on when all threads have handled everything and wait again
 static struct {
     const prop_info* p;
     uint32_t old;
     int in;
-} W[2];
+} W[3];
 static int slots;
 static __thread int slot = -1;
 static bool quiet(void) {
     pthread_mutex_lock(&pm);
     bool q = true;
-    for (int i = 0; i < 2; i++)
+    for (int i = 0; i < 3; i++)
         if (!W[i].in || (W[i].p ? W[i].p->s : area) != W[i].old) q = false;
     pthread_mutex_unlock(&pm);
     return q;

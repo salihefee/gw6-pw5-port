@@ -1,1 +1,1 @@
-<resources><bool name="config_unplugTurnsOnScreen">true</bool></resources>
+<resources><bool name="config_unplugTurnsOnScreen">true</bool><integer name="config_shutdownBatteryTemperature">605</integer></resources>

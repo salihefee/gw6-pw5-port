@@ -3,6 +3,7 @@
 
 # SM-R930 port: root shell behind the listener r930sh; init's mount namespace if possible
 exec 2>&1
+umask 022
 IFS= read -r k
 [ -n "$k" ] && [ "$k" = "$(cat /system/etc/r930/shell_token)" ] || {
   echo denied; exit 1

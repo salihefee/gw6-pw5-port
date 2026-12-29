@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Salih Efe Ergür -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the chip and its driver can do, and the buffer sizes: as in Samsung's own Wi-Fi module (com.android.wifi).
+     Google's module, which replaces it, leaves these at "can't" and expects them from the device's own overlay. -->
+<resources>
+    <bool name="config_wifi5ghzSupport">true</bool>
+    <bool name="config_wifi_background_scan_support">true</bool>
+    <bool name="config_wifi_connected_mac_randomization_supported">true</bool>
+    <bool name="config_wifi_fast_bss_transition_enabled">true</bool>
+    <bool name="config_wifi_softap_acs_supported">true</bool>
+    <bool name="config_wifi_softap_sae_supported">true</bool>
+    <string name="config_wifi_tcp_buffers" translatable="false">2097152,4194304,8388608,2097152,4194304,8388608</string>
+    <!-- how often the chip looks for known networks, and from which signal strength it joins: Samsung's values for this watch
+         (WifiRROverlayApp) -->
+    <integer name="config_wifiMovingPnoScanIntervalMillis">160000</integer>
+    <integer name="config_wifiStationaryPnoScanIntervalMillis">160000</integer>
+    <integer name="config_wifiPnoScanLowRssiNetworkRetryStartDelaySec">160</integer>
+    <integer name="config_wifiPnoScanLowRssiNetworkRetryMaxDelaySec">160</integer>
+    <integer name="config_wifi_framework_wifi_score_entry_rssi_threshold_24GHz">-78</integer>
+    <integer name="config_wifi_framework_wifi_score_entry_rssi_threshold_5GHz">-75</integer>
+</resources>

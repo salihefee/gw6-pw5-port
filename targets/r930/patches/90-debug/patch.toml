@@ -1,8 +1,8 @@
 # Copyright (C) 2026 Salih Efe Ergür
 # SPDX-License-Identifier: GPL-3.0-only
 
-name = "Debug kit: boot log, rescue Wi-Fi, root shell"
-why = "For development only: whoever has the key gets root. Built in with --debug, never without."
+name = "Debug kit: boot log, rescue Wi-Fi, open adb"
+why = "For development only. Built in with --debug, never without; the root shell (80-root-shell) comes with it."
 option = "debug"
 
 [[file]]
@@ -12,16 +12,6 @@ from = "patch:r930dbg.sh"
 [[file]]
 to = "system:/system/etc/init/r930dbg.rc"
 from = "patch:r930dbg.rc"
-
-[[file]]
-to = "system:/system/etc/r930/shell.sh"
-from = "patch:shell.sh"
-
-[[file]]
-to = "system:/system/etc/r930/shell_token"
-from = "secret:shell_token"
-mode = "440"
-gid = 2000
 
 [[file]]
 to = "system:/system/etc/r930/wpa.conf"

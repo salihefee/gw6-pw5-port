@@ -15,7 +15,7 @@ rm -rf $X/tc3
 mkdir -p $X/tc3
 AJ=$(ls ~/Android/Sdk/platforms/*/android.jar | head -1) # after our stand-ins, for what R930State needs
 javac -encoding UTF-8 -source 11 -target 11 -nowarn -cp $AJ -d $X/tc3 java/com/android/clockwork/healthservices/*.java ../sleep/java/com/android/clockwork/healthservices/*.java ../spo2/java/com/android/clockwork/healthservices/*.java $(find test/src -name "*.java") $(find stubs -name "*.java" | grep -vE "SystemProperties|HealthService\.java|BackgroundThread") 2>&1 | grep -vE "^Note|warning"
-javac -encoding UTF-8 --release 11 -nowarn -d $X/sleep/c java/com/android/clockwork/healthservices/R930Heart.java $(find stubs/com/google -name "*.java") ../sleep/java/com/android/clockwork/healthservices/*.java ../sleep/test/*.java 2>&1 | grep -v "^Note"
+javac -encoding UTF-8 --release 11 -nowarn -d $X/sleep/c java/com/android/clockwork/healthservices/R930Heart.java $(find stubs/com/google/android -name "*.java") ../sleep/java/com/android/clockwork/healthservices/*.java ../sleep/test/*.java 2>&1 | grep -v "^Note"
 java -cp $X/sleep/c com.android.clockwork.healthservices.Sleep $P/logs/diag19/night/nd/n01.bin $X/sleep/o $P/logs/diag22/heart.txt
 (
   java -cp $X/tc3:$AJ com.android.clockwork.healthservices.T >$X/t.txt 2>&1
@@ -49,11 +49,13 @@ java -cp $X/sleep/c com.android.clockwork.healthservices.Sleep $P/logs/diag19/ni
 (
   rm -rf $X/tc4 $X/age
   mkdir -p $X/tc4 $X/age
-  javac -encoding UTF-8 --release 17 -nowarn -Xlint:-options -d $X/tc4 $(find test/state -name "*.java") java/com/android/clockwork/healthservices/R930State.java java/com/android/clockwork/healthservices/R930Age.java java/com/android/clockwork/healthservices/R930Heat.java 2>&1 | grep -v "^Note"
+  javac -encoding UTF-8 --release 17 -nowarn -Xlint:-options -d $X/tc4 $(find test/state -name "*.java") java/com/android/clockwork/healthservices/R930State.java java/com/android/clockwork/healthservices/R930Water.java java/com/android/clockwork/healthservices/R930Age.java java/com/android/clockwork/healthservices/R930Heat.java 2>&1 | grep -v "^Note"
   java -cp $X/tc4 com.android.clockwork.healthservices.A $X/age >$X/a.txt 2>&1
   grep -E "FAIL|Exception|passed" $X/a.txt
-  java -cp $X/tc4 com.android.clockwork.healthservices.B $X/heat >$X/h.txt 2>&1
+  java -cp $X/tc4 com.android.clockwork.healthservices.B $X/heat $Q/src/bright/display_id_4633128672291735937.xml >$X/h.txt 2>&1
   grep -E "FAIL|Exception|passed" $X/h.txt
+  java -cp $X/tc4 com.android.clockwork.healthservices.W >$X/w.txt 2>&1
+  grep -E "FAIL|Exception|passed" $X/w.txt
 ) &
 # automatic Bedtime: the hub that R930Hub.java stands in for, and the recorder's side of it
 (

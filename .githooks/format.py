@@ -8,6 +8,7 @@
     Python         ruff format    Black's style, its defaults
     Shell          shfmt          Google's Shell Style Guide: 2 spaces, indented case branches
     TOML           taplo          its defaults
+    Kotlin         ktlint         Android's Kotlin style
 
 usage: .githooks/format.py [--fix] [file ...]      without files: everything in git
 The pre-commit hook uses check() and refuses code that is not formatted.
@@ -17,7 +18,7 @@ import os
 import subprocess
 import sys
 
-INSTALL = "sudo pacman -S clang ruff shfmt taplo-cli"
+INSTALL = "sudo pacman -S clang ruff shfmt taplo-cli ktlint"
 
 
 def command(name, content):
@@ -41,6 +42,14 @@ def command(name, content):
         return ["shfmt", "-ln", "mksh" if watch else "bash", "-i", "2", "-ci", "-bn"]
     if ext == ".toml":
         return ["taplo", "format", "-"]
+    if ext in (".kt", ".kts"):
+        return [
+            "ktlint",
+            "--stdin",
+            "-F",
+            "--log-level=none",
+            "--editorconfig=src/bezel_app/.editorconfig",
+        ]
     return None
 
 

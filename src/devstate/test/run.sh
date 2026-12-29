@@ -57,5 +57,12 @@ ck "failed opening, next: screen" "aot_enable,1;$D=tap" f1 s2 s3 &
 ck "failed opening, next: touch" "${D}aot_enable,1;e2,1;=open" s3 f1 s2 t1 &
 ck "failed close, water lock" "${O}aot_enable,0;e21,1;=stopped" s2 f2 t0 t0 &
 ck "failed end of touch-to-wake" "$O${D}aot_enable,0;=stopped" s2 s3 f1 t0 t0 &
+# touch bezel: told once per change, whatever the screen does
+ck "bezel on, then off" "${O}bezel_enable,1;bezel_enable,0;=open" s2 b1 b0 &
+ck "bezel: same value and nonsense send nothing" "${O}bezel_enable,1;=open" s2 b1 b1 bx b "b10" &
+ck "bezel stays through dark and wake" "${O}bezel_enable,1;${D}e2,1;=open" s2 b1 s3 s2 &
+ck "bezel changed while the chip is stopped" "$O${D}aot_enable,0;bezel_enable,1;=stopped" s2 s3 t0 b1 &
+ck "bezel before anything else" "aot_enable,1;bezel_enable,1;${D}=tap" b1 s3 &
+ck "failed bezel command, next: screen" "${O}${D}bezel_enable,1;=tap" s2 f1 b1 s3 &
 for i in 1 2 3 4 5 6 7 8; do ck "random changes, seed $i" "fits" R$i & done
 wait

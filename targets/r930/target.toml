@@ -15,6 +15,8 @@ DEXDUMP = "~/Android/Sdk/build-tools/36*/dexdump"
 AAPT2 = "~/Android/Sdk/build-tools/36*/aapt2"
 APKSIGNER = "~/Android/Sdk/build-tools/36*/apksigner"
 ANDROID_JAR = "~/Android/Sdk/platforms/android-37.0/android.jar"
+FFMPEG = "/usr/bin/ffmpeg"
+GRADLE = "~/.gradle/wrapper/dists/gradle-9*/*/gradle-9*/bin/gradle"
 
 [inputs]
 "firmware/pixel5/system.img" = "3670e9dad7892ab235881f30394d5633e30efd5860f6d4d6105ea15510a39a5e"

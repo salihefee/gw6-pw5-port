@@ -64,6 +64,17 @@
 /src/bt_offload/test/*
 !/src/bt_offload/test/inc/
 !/src/bt_offload/test/mock.c
+!/src/bezel_app/
+/src/bezel_app/*
+!/src/bezel_app/.editorconfig
+!/src/bezel_app/*.kts
+!/src/bezel_app/gradle.properties
+!/src/bezel_app/build.sh
+!/src/bezel_app/gradle/
+!/src/bezel_app/app/
+/src/bezel_app/app/*
+!/src/bezel_app/app/build.gradle.kts
+!/src/bezel_app/app/src/
 !/src/bright/
 /src/bright/*
 !/src/bright/display_id_4633128672291735937.xml
@@ -71,6 +82,9 @@
 /src/overlays/*
 !/src/overlays/overlay.py
 !/src/overlays/net/
+!/src/overlays/sysui/
+!/src/overlays/wear/
+!/src/overlays/wifi/
 !/src/overlays/fw/
 /src/overlays/fw/*
 !/src/overlays/fw/AndroidManifest.xml

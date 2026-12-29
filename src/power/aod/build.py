@@ -63,6 +63,7 @@ run(
             "FileUtils",
             "WearModeManagerInternal",
             "ServiceManager",
+            "Temperature",
         )
     ],
 )
@@ -83,9 +84,9 @@ run(
 run("baksmali", "d", "-o", wd + "/hs", wd + "/hdex/classes.dex")
 hs = glob.glob(wd + "/hs/**/*.smali", recursive=True)
 print("helpers", *sorted(os.path.basename(x)[:-6] for x in hs))
-assert len(hs) == 30, (
+assert len(hs) == 31, (
     hs
-)  # 14 + R930Aod, R930Aod$Sys, R930AodSys, R930State, R930State$1, R930Steps, R930Energy, R930Energy$Minute, R930Energy$Out, R930Age, R930Heat, R930State$Mode, R930State$$ExternalSyntheticLambda0
+)  # 14 + R930Aod, R930Aod$Sys, R930AodSys, R930State, R930State$1, R930Steps, R930Energy, R930Energy$Minute, R930Energy$Out, R930Age, R930Heat, R930State$Mode, R930State$$ExternalSyntheticLambda0, R930Water
 A = "com/android/clockwork/healthservices/"
 K = {os.path.basename(x)[:-6]: x for x in hs}
 h = open(K["R930Spo2"]).read()

@@ -177,7 +177,8 @@ to = "system_ext:/lib/libpele.google.so"
 from = "orig:"
 bytes = [[0x1adb22, "4ff47a72", "4ff00102"], [0x1adb40, "4ff47a72", "4ff00102"]]
 
-# settings Pixel keeps in its vendor partition: power profile (made from Samsung's), wake on unplugging, network change
+# settings Pixel keeps in its vendor and odm partitions: power profile (made from Samsung's), wake on unplugging,
+# shutdown when the battery is too hot, network change, Wi-Fi chip (Samsung's values), water ejection
 [[build]]
 run = [
   "python3",
@@ -189,6 +190,7 @@ run = [
   "${AAPT2}",
   "${APKSIGNER}",
   "${ANDROID_JAR}",
+  "power_profile",
   "${SAMSUNG}/system/system/framework/framework-res.apk",
 ]
 
@@ -205,6 +207,56 @@ run = [
   "${ANDROID_JAR}",
 ]
 
+[[build]]
+run = [
+  "python3",
+  "-I",
+  "src/overlays/overlay.py",
+  "src/overlays/wifi",
+  "${OUT}/R930wifi.apk",
+  "${SECRET}/overlay.jks",
+  "${AAPT2}",
+  "${APKSIGNER}",
+  "${ANDROID_JAR}",
+]
+
+[[build]]
+run = [
+  "python3",
+  "-I",
+  "src/overlays/overlay.py",
+  "src/overlays/wear",
+  "${OUT}/R930wear.apk",
+  "${SECRET}/overlay.jks",
+  "${AAPT2}",
+  "${APKSIGNER}",
+  "${ANDROID_JAR}",
+]
+
+# the water ejection sound: Samsung's for this watch, in place of the one made for Pixel's speaker;
+# the crown hint of Water lock at our top button (27 degrees above 3 o'clock)
+[[build]]
+run = [
+  "python3",
+  "-I",
+  "src/overlays/overlay.py",
+  "src/overlays/sysui",
+  "${OUT}/R930sysui.apk",
+  "${SECRET}/overlay.jks",
+  "${AAPT2}",
+  "${APKSIGNER}",
+  "${ANDROID_JAR}",
+  "sound",
+  "water_ejection_audio",
+  "${SAMSUNG}/system/system/priv-app/SecClockworkSettings/SecClockworkSettings.apk",
+  "res/raw/water_eject_4sec.ogg",
+  "${FFMPEG}",
+  "crown",
+  "crown_press_animation",
+  "${PIXEL}/system_ext/priv-app/PixelWatchSystemUI/PixelWatchSystemUI.apk",
+  "-27",
+]
+
 [[file]]
 to = "product:/overlay/R930fw.apk"
 from = "out:R930fw.apk"
@@ -212,3 +264,15 @@ from = "out:R930fw.apk"
 [[file]]
 to = "product:/overlay/R930net.apk"
 from = "out:R930net.apk"
+
+[[file]]
+to = "product:/overlay/R930wifi.apk"
+from = "out:R930wifi.apk"
+
+[[file]]
+to = "product:/overlay/R930wear.apk"
+from = "out:R930wear.apk"
+
+[[file]]
+to = "product:/overlay/R930sysui.apk"
+from = "out:R930sysui.apk"

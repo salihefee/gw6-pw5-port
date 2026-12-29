@@ -11,11 +11,14 @@
 //   stopped); screen on (Water lock) -> also 21, stock's own "force off". Android switches its
 //   touch input off and on together with the property, so the chip is never closed while Android
 //   wants touch.
+// Touch bezel: bezel_enable, stock's
+// setting_touch_bezel_on, which R930State passes on as debug.r930.bezel. The driver keeps it and
+// gives it to the chip again at each setup; without the command it is off.
 // A tap in low-power mode reaches Android as a normal short touch (ztm730_send_wakeup_event), which
-// Pixel's Touch-to-wake takes (tested 2026-12-29). Sources, both events, no polling:
-// debug.tracing.screen_state (Android sets it at every change) and persist.sys.touch_standby. They
-// may come in either order. Own small program without binder, so that nothing can hold it up. When
-// it ends, it leaves the chip open: without it touch works as before.
+// Pixel's Touch-to-wake takes (tested 2026-12-29). Sources, all events, no polling:
+// debug.tracing.screen_state (Android sets it at every change), persist.sys.touch_standby and
+// debug.r930.bezel. They may come in any order. Own small program without binder, so that nothing
+// can hold it up. When it ends, it leaves the chip open: without it touch works as before.
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
@@ -32,9 +35,11 @@
 #endif
 #include <sys/system_properties.h>
 #define STANDBY "persist.sys.touch_standby"
+#define BEZEL "debug.r930.bezel"
 static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER;
 static int scr = -1, lock;  // wanted: Android's display state, touch switched off by Pixel
-static int shown = -1, aot = -1,
+static int bezel = -1;      // wanted: 1 on, 0 off, -1 = nobody has said it yet
+static int shown = -1, aot = -1, turns = -1,
            bad;  // what the chip was told last; -1 = not known, told again at the next event
 static int put(const char* f, const char* v) {
     char p[100];
@@ -52,6 +57,12 @@ static void touch_to_wake(int a) {
     char c[20];
     snprintf(c, 20, "aot_enable,%d", a);
     if (a != aot) aot = put("cmd", c) ? -1 : a;
+}
+static void touch_bezel(void) {
+    char c[20];
+    if (bezel < 0 || bezel == turns) return;
+    snprintf(c, 20, "bezel_enable,%d", bezel);
+    turns = put("cmd", c) ? -1 : bezel;
 }
 /** scr: 2 = on, 1 = off, 3 and 4 = always-on display, 5 and 6 = on, others (go to the driver as
  * they are, like on stock). Called with the lock held. */
@@ -72,6 +83,7 @@ static void apply(void) {
         shown = r ? -1 : s;
     }
     if (!lock) touch_to_wake(1);  // after opening: with the screen on the driver only notes it
+    touch_bezel();
 }
 static void rd(void* c, const char* n, const char* v, uint32_t s) {
     strlcpy(c, v, PROP_VALUE_MAX);
@@ -106,6 +118,16 @@ static void standby(const char* v) {
     apply();
     pthread_mutex_unlock(&mu);
 }
+static void turning(const char* v) {
+    pthread_mutex_lock(&mu);
+    if (!strcmp(v, "0") || !strcmp(v, "1")) bezel = *v - '0';
+    apply();
+    pthread_mutex_unlock(&mu);
+}
+static void* third(void* u) {
+    follow(BEZEL, turning);
+    return u;
+}
 static void* second(void* u) {
     follow(STANDBY, standby);
     return u;
@@ -117,9 +139,10 @@ int main(void) {
     sigaddset(&s, SIGINT);
     pthread_sigmask(SIG_BLOCK, &s, 0);
     extern void* first(void*);
-    pthread_t a, b;
+    pthread_t a, b, d;
     int x;
-    if (pthread_create(&a, 0, second, 0) || pthread_create(&b, 0, first, 0)) {
+    if (pthread_create(&a, 0, second, 0) || pthread_create(&b, 0, first, 0) ||
+        pthread_create(&d, 0, third, 0)) {
         put("enabled", "2,1");
         return 1;
     }

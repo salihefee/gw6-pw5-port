@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Salih Efe Ergür -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <string name="app_name">Touch bezel</string>
+    <string name="on">Touch bezel on</string>
+    <string name="off">Touch bezel off</string>
+    <string name="tap_off">Tap to turn off</string>
+    <string name="tap_on">Tap to turn on</string>
+    <string name="no_permission">No permission</string>
+</resources>

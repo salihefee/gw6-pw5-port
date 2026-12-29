@@ -89,19 +89,6 @@ from = "patch:r930fix.rc"
 to = "product:/etc/build_s5e5515.prop"
 from = "patch:build_s5e5515.prop"
 
-# Raise to talk restarts this watch
-[[file]]
-to = "product:/etc/permissions/privapp-permissions-pdms.xml"
-from = "orig:"
-replace = [
-  [
-    '    <permission name="com.google.wear.permission.READ_SOS_MODE" />',
-    """    <!-- SM-R930 port: without it Pixel's device service reports Raise to talk as not supported; the feature restarts this watch. Only other use: satellite SOS -->
-    <deny-permission name="com.google.wear.permission.READ_SOS_MODE" />""",
-    1,
-  ],
-]
-
 [[file]]
 to = "product:/etc/sysconfig/disabled-in-btwifi-sku.xml"
 from = "pixel:product/etc/sysconfig/sku_G1XJ6/disabled-in-btwifi-sku.xml"

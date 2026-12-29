@@ -3,12 +3,11 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 # SM-R930 port: debug kit, only in builds made with --debug. Each job is a service of its own in r930dbg.rc, started by an event; none runs on
-# after the boot except the root shell's listener, which only waits.
+# after the boot.
 #   log   start-up log on the cache partition, bounded; ends with the boot (service "end")
 #   end   60 s after the boot: snapshot, stops the log and the rescue Wi-Fi
 #   wifi  rescue only: if Android has not booted after 6 minutes, joins the debug hotspot (10.42.0.9; name and password in /system/etc/r930/wpa.conf)
 #         and keeps trying until Android has booted
-#   sh    listener of the root shell on 127.0.0.1:2323
 # adb (5555): see r930dbg.rc
 IP=10.42.0.9
 CONF=/system/etc/r930/wpa.conf
@@ -146,8 +145,7 @@ wifi() {
 
 case "$1" in
   log) log ;; end) end ;; wifi) wifi ;;
-  sh) exec nc -s 127.0.0.1 -p 2323 -L /system/bin/sh /system/etc/r930/shell.sh ;;
   *)
-    echo "usage: r930dbg.sh log|end|wifi|sh"; exit 1
+    echo "usage: r930dbg.sh log|end|wifi"; exit 1
     ;;
 esac

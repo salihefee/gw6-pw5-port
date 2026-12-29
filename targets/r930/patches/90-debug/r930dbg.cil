@@ -6,6 +6,3 @@
 (roletype r r930dbg)
 (typepermissive r930dbg)
 (typeattributeset r930script (r930dbg))
-; Android hands accepted sockets to netd, which needs getopt. Same permissions stock netd has on netdomain sockets.
-(allow netd r930dbg (tcp_socket (read write getattr setattr getopt setopt)))
-(allow netd r930dbg (udp_socket (read write getattr setattr getopt setopt)))

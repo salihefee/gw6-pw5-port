@@ -1,0 +1,13 @@
+; Copyright (C) 2026 Salih Efe Ergür
+; SPDX-License-Identifier: GPL-3.0-only
+
+; SM-R930 port: domain of the root shell (r930sh.rc). The rules for all our scripts are in r930.cil.
+(type r930sh)
+(roletype r r930sh)
+(typepermissive r930sh)
+(typeattributeset r930script (r930sh))
+; the service is nc itself, not a script
+(allow init toolbox_exec (file (read open getattr map execute)))
+(allow r930sh toolbox_exec (file (read open getattr map execute entrypoint)))
+; Android hands accepted sockets to netd, which needs getopt. Same permissions stock netd has on netdomain sockets.
+(allow netd r930sh (tcp_socket (read write getattr setattr getopt setopt)))
