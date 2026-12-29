@@ -1,26 +1,90 @@
 # Pixel Watch 5 software on the Samsung Galaxy Watch 6
 
-An experimental port of Google's Pixel Watch 5 system (Wear OS, Android 17) to the 40 mm Bluetooth Galaxy Watch 6 (SM-R930, `s5e5515`).
-Pixel's `system`, `system_ext` and `product` run on Samsung's kernel and `vendor`. Small programs and libraries in this repository translate between the two.
+An experimental port of Google's Pixel Watch 5 system (Wear OS, Android 17) to the 40 mm Bluetooth Galaxy Watch 6 (SM-R930).
+Pixel's system runs on Samsung's kernel and drivers. Small programs in this repository translate between the two.
 
-> **State: works on one watch, in daily use. This repository alone is not enough to build an image.**
-> The build system makes all images from the original firmware with one command, but you must supply the firmware:
-> [Building](#building). Images made this way match the ones made the old way file by file, but have not been started on a watch yet.
+> **State: an earlier version is in daily use on one watch. The newest version here has not been started on a watch yet.**
+> There is nothing ready to flash here: you build the images yourself from Google's and Samsung's firmware ([Building](#building)),
+> and a full installation guide is still missing ([Installing](#installing)).
 
 Not affiliated with or endorsed by Google, Samsung or Fitbit. Their names are used only to say what this works with.
 
-## Before you think about flashing
+**Contents:** [Never do this](#never-do-this) · [Before you flash](#before-you-flash) · [After you flash](#after-you-flash) ·
+[What works](#what-works-and-what-doesnt) · [When something goes wrong](#when-something-goes-wrong) · [For developers](#for-developers)
 
-- It can leave the watch unable to start, and installing it erases the watch. Only the SM-R930 was ever tried.
-- **Fall detection and car crash detection do not work.** Do not rely on this watch in an emergency.
-- Health values are not medical values. ECG and body response do not work.
-- **The debug parts open the watch:** adb over Wi-Fi and a root shell (loopback only, with a token). They are only in builds made with `--debug`. Do not use such a build as your everyday watch on networks you don't trust.
-- Hey Google, Raise to talk and payments do not work.
+## Never do this
 
-## What works
+- **Never rely on this watch in an emergency.** Fall detection, car crash detection, loss of pulse and breathing emergency detection do not work,
+  even if a page says they are on. Emergency SOS was never tested.
+- **Do not turn Car Crash Detection off on this watch if your phone uses it.** The app turns it off on all devices of your Google account.
+- **Do not turn on "Hey Google".** On the version in use it crashes the watch, again and again. The newest version leaves out the voice models that caused the
+  crash, but the switch may still be there, and with it on the watch opens the microphone almost every time the screen comes on, which costs battery.
+- **Do not turn on "Raise to talk", on the watch or in the phone's watch app.** It restarts the watch every few minutes. The phone's setting overwrites
+  the watch's at every start, so it must be off on both. The newest version blocks it; leave it off on the phone anyway.
+- **Do not install a system update offered by the watch.** It would be made for a real Pixel Watch and other partitions. The newest version blocks the page.
+- **Do not treat health values as medical values.**
 
-Start and setup, touch, buttons, sound, vibration, notifications, always-on display, automatic brightness, Wi-Fi, Bluetooth, NFC as a card, GPS (tested standing still),
-heart rate, steps, sleep and night blood oxygen. Not checked or incomplete: workouts, zone minutes, skin temperature.
+## Before you flash
+
+- **Only the SM-R930 was ever tried** (40 mm, Bluetooth). Do not flash this on another size or on the LTE model.
+- **It can leave the watch unable to start.** So far everything was done on one watch. You do this at your own risk.
+- **It needs an unlocked bootloader.** Unlocking erases the watch and trips Samsung's Knox for good; going back to Samsung's software does not undo that.
+- **Everything on the watch is erased** when you change from Samsung's system to this one, and again when you go back.
+- **Have a way back ready first:** Samsung's original firmware for your watch, and a computer that can reach the watch in download mode.
+- **Remove the watch in the Galaxy Wearable app first**, with the app's own remove option. An old entry on the phone can block pairing with the Pixel Watch app.
+- **Charge the watch.** Download mode needs about 30 %, and the wireless transfer takes 20 to 60 minutes.
+- **The data on the watch is not encrypted.** A PIN does not protect it from someone who has the watch, and a screen lock was never tested.
+- **Use a build without the debug kit** unless you need it. With it, adb is always open over Wi-Fi and there is a root shell ([Debug kit](#debug-kit)).
+
+## After you flash
+
+1. Check that Raise to talk is off in the phone's watch app, and "Hey Google" on the watch.
+2. Pair with the Google Pixel Watch app on an Android phone.
+3. Sign in to Fitbit **on the watch**. Without that, no sleep, blood oxygen or skin temperature reaches your account. Check it again after every reset.
+4. Fill in height, weight, age and gender correctly; the health calculations use them.
+5. If you use a build of an older state that still contains the Hey Google models, a reset brings them back.
+
+Good to know:
+
+- **Buttons:** the top one is the Pixel's crown, the bottom one its side button. Where a text says "crown", it means the top button. Hold the bottom button for the
+  assistant instead of using your voice.
+- **Water lock:** touch is off completely. By the code, you leave it by waking the screen and holding the top button for about 2 seconds; this was not tried. No water is ejected.
+- **Wi-Fi turns itself off** away from the charger while the phone is connected. That is normal and saves battery.
+- **The hardware name changes a while after each start**, up to about 3 minutes on the version in use. Pairing works only after that.
+- **Battery:** one measured night with sleep and oxygen recording took 19 %. A whole day has not been measured properly.
+- **Some switches do nothing here:** adaptive charging, reduce false touch, reduce false crown input.
+- **Double press of the top button** opens the payment page, which is no use here.
+
+## What works and what doesn't
+
+**Working** means: seen on a real watch. **Untested** means: never tried, or not confirmed. "New" is only in the newest version, tested on a computer but
+never on a watch.
+
+| Area | Working | Not working | Untested |
+|---|---|---|---|
+| **Basics** | start, setup, pairing, notifications, restart, charging screen while switched off | system updates (never install one) | screen lock, backup, moving to another phone, airplane mode |
+| **Screen and controls** | touch (see below), buttons, vibration, automatic brightness, always-on display, screen off when you turn the wrist away | wrist gestures, raise to reply | the touch bezel, grayscale and night light, magnification, touch repair after a hang (new) |
+| **Sound and calls** | speaker, microphone, Bluetooth earbuds, calls over Bluetooth | Hey Google, Raise to talk | alarms, left/right balance, simple (SBC) earbuds, calls with the phone apps for mobile networks switched off (new) |
+| **Connections** | Wi-Fi, Bluetooth, NFC as a card | mobile network, satellite SOS, ultra-wideband, emergency alerts on the watch (your phone shows them), the attested secure channel to the phone | Wallet payments (assume they don't work), unlocking the phone with the watch |
+| **Location** | GPS while standing still | | GPS while moving, compass |
+| **Health by day** | heart rate, steps | ECG, body response (stress) | calories (new), zone minutes, cardio load, heart rate alerts, heart rate broadcast |
+| **Health by night** | sleep, blood oxygen; the sleep stages are partly an estimate | | skin temperature (sent, never seen on the phone) |
+| **Sport** | | | workouts of any kind |
+| **Battery and modes** | Bedtime by hand or schedule | adaptive charging | Battery Saver in full, Theater mode, Water lock, automatic Bedtime (new), slowing down at 43 °C (new), battery age count (new) |
+| **Safety** | | **fall detection, car crash detection, loss of pulse and breathing emergency detection** | **Emergency SOS. Do not test it with a real call** |
+
+## When something goes wrong
+
+- **Touch does not react.** It happened twice on the version in use; the cause is not known. Hold both buttons until the watch restarts. The newest version sets the
+  touch chip up again at every wake, which may help.
+- **The watch restarts every few minutes.** Turn Raise to talk off on the phone **and** the watch, and "Hey Google" on the watch.
+- **Pairing stops part of the way.** Wait until the watch has been on for about 4 minutes. If it still stops, remove the watch in Galaxy Wearable and in the Pixel Watch app, and
+  start again.
+- **No sleep or oxygen in the morning.** Check that Fitbit is signed in on the watch.
+- **The watch does not start any more.** Download mode works without Android: hold both buttons until it restarts, press the top button at "Rebooting…", and choose
+  "Download (Wireless)". From there a working package can be flashed. Samsung's original software erases the watch.
+
+# For developers
 
 ## What is in here
 
@@ -78,7 +142,10 @@ a watch that does not finish starting. It needs three files of yours in `secrets
 
 ### Installing
 
-Not described here yet. The package contains no `userdata`; a watch that comes from Samsung's system needs more steps than flashing it.
+Not described here yet. The package contains no `userdata`; a watch that comes from Samsung's system needs more steps than flashing it. The flasher in
+`tools` takes only packages with raw images, as `--package` makes them, not Samsung's own with `lz4` files.
+
+Images made by this build system match the ones made the old way file by file, but the newest state has not been started on a watch yet.
 
 ## Code format
 
