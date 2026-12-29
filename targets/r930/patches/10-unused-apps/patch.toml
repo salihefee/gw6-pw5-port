@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 name = "Apps for hardware this watch does not have"
 why = "Mobile network, satellite and operator services (the SM-R930 has no modem), and the wake word trainers for Qualcomm's sound chip."
 remove = [

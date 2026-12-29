@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Faster sender for Samsung's wireless download mode; the package stays raw, LZ4 is made while sending.
 From the watch's own wirelessd (recovery ramdisk, 2CZF5): 102/5 starts a compressed window, 102/6 announces its bytes,
 102/7 commits it (size = UNPACKED bytes). Payload: 1 MiB blocks, each u32 length (bit 31 = stored) + data, no LZ4 frame header.

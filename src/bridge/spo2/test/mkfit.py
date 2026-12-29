@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Makes Fit.java (reads our records) from Fitbit's own decompiled code; keep the result out of the project (Google's code).
 jadx -q --no-res --show-bad-code -d <dir> research/gap/apk/com.fitbit.FitbitMobile.apk ; python3 -I mkfit.py <dir>/sources/defpackage <out dir> ; javac -d <out dir> <out dir>/Fit.java"""
 

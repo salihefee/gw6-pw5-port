@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Salih Efe Ergür
+// SPDX-License-Identifier: GPL-3.0-only
+
 // Laptop stand-in: a chip whose light costs are known; writes every command to sim/calls
 static int H = 1, O, k;
 static void gauge(void);

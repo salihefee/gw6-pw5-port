@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Salih Efe Ergür
+// SPDX-License-Identifier: GPL-3.0-only
+
 /* Laptop test of src/wrap.c against a small imitation of libbinder_ndk. Checks forwarding, saved
  * configuration, death, reference counts. */
 #include <assert.h>

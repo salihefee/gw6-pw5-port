@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 name = "Debug kit: boot log, rescue Wi-Fi, root shell"
 why = "For development. Not yet a switch: r930.cil and build.prop hold its rules and settings too (step 3 of the plan)."
 

@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # The tests that need no firmware, no watch and no recordings: a C compiler, Java 17 or newer, Python 3. usage: run_public.sh <new work dir>
 set -u
 mkdir "${1:?usage: run_public.sh <new work dir>}" || exit 1
@@ -7,7 +10,7 @@ cd "$(dirname "$0")/.." || exit 1
 S=src/bridge/shim
 hub() {
   mkdir $W/hub
-  javac --release 17 -nowarn -Xlint:-options -d $W/hub $(find $S/test/hub $S/stubs/android/hardware/contexthub -name '*.java') $S/java/com/android/clockwork/healthservices/R930Hub.java 2>$W/hub.log && java -cp $W/hub com.android.clockwork.healthservices.H $W/hubdata
+  javac -encoding UTF-8 --release 17 -nowarn -Xlint:-options -d $W/hub $(find $S/test/hub $S/stubs/android/hardware/contexthub -name '*.java') $S/java/com/android/clockwork/healthservices/R930Hub.java 2>$W/hub.log && java -cp $W/hub com.android.clockwork.healthservices.H $W/hubdata
 }
 nights() { cc -DSIM -g -O1 -fsanitize=address,undefined -w -o $W/sim src/bridge/auto/r930night.c -lpthread && python3 -I src/bridge/auto/test/nights.py $W/sim $W/nightsdata; }
 bedtime() { python3 -I src/bridge/auto/test/bedtime.py $W/bed; }

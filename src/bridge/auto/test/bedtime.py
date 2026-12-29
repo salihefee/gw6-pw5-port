@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Automatic Bedtime, the recorder's side: what it passes on to R930Hub.java. usage: bedtime.py <new work dir>"""
 
 import subprocess, os, sys, re

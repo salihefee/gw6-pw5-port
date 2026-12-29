@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Simulated nights for the recorder: python3 -I nights.py <r930night built with -DSIM> <new work dir>"""
 
 import subprocess, sys, os, struct, glob, shutil

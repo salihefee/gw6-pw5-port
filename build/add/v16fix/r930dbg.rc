@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # SM-R930 port (v16): boot fixes and debugging aids; what each job does is in r930dbg.sh. Started by events, nothing runs on after the boot
 # except the root shell's listener, which only waits.
 service r930fw /system/bin/sh /system/etc/r930dbg.sh fw

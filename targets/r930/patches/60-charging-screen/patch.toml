@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 name = "Charging screen while switched off"
 why = "Samsung's own program and pictures; Pixel's needs Qualcomm's hardware."
 

@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Salih Efe Ergür
+// SPDX-License-Identifier: GPL-3.0-only
+
 // Laptop test of r930touch.c: usage touch <scenario>; prints the writes to the chip and, after "=",
 // what the chip then does (open, tap, stopped). cc -I. touch.c scenario: s<n> screen state, t<v>
 // persist.sys.touch_standby, S<n> T<v> the same but set before the program starts, f<n> the next n

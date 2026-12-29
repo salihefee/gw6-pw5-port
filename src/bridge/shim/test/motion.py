@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Runs the Pixel chip's own motion analysis (Fbalg_Grok_*) on random movement; compares motion strength (feature 2) with our Java code.
 usage: python3 -I motion.py <disassembly> <elf> <java class path or -> <work dir> [seed]"""
 

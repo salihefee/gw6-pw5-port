@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # Verifies the v16 package. usage: v16v.sh <scratch dir>   (independent parts run side by side)
 cd "$(dirname "$0")/.."
 SP=$1

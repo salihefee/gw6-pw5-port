@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # usage: flash_fast.sh <package.tar.md5> <log>    Waits for the watch's download network, joins it with Wi-Fi power saving off, flashes.
 cd "$(dirname "$0")"
 P=$(realpath "$1")

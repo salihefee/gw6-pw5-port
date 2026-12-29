@@ -1,4 +1,7 @@
 #!/system/bin/sh
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # SM-R930 port (v16): start scripts of the three helper programs, run by init (r930fix.rc) after Android has booted. usage: r930fix.sh hr|night|touch
 umask 077 # health data: apps may read /data/local/tmp
 B=/data/local/tmp

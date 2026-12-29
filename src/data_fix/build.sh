@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # Laptop: Samsung's blank userdata.img grown to the full partition (2077696 blocks of 4 KiB = 8310784 KiB). usage: build.sh <empty folder>; result: src/data_fix/userdata.img (sparse)
 cd "$(dirname "$(realpath "$0")")/../.." || exit 1
 W=$1

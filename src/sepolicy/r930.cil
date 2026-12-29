@@ -1,3 +1,6 @@
+; Copyright (C) 2026 Salih Efe Ergür
+; SPDX-License-Identifier: GPL-3.0-only
+
 ; SM-R930 port: the rules added at the end of Pixel's system_ext_sepolicy.cil (v16). Taken out of the built file; that file is what counts for now.
 ; SM-R930 port bring-up: permissive domain for the boot-log/Wi-Fi diagnostic service (r930dbg.rc)
 (type r930dbg)

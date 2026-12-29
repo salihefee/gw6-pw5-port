@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # R930Energy against the Pixel's machine code, eight random runs at the same time: energy.sh <disassembly> <elf> <class path> <work dir> [first seed] [minutes] [single cases]
 cd "$(dirname "$0")"
 mkdir -p "$4"

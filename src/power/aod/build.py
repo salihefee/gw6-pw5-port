@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Blood oxygen and sleep shim (announces 65537-65540 and 65545, sends live heart rate, zone minutes, cardio load, energy burned, finished nights and one prepared message for each): adds R930Spo2, R930Heart, R930Auto, R930Day, R930Energy, R930Steps, R930Move, R930Motion, R930Warm, the converters and the hooks to our wear-service.jar.
 usage: python3 -I build.py <in.jar> <out.jar> <new work dir>"""
 
@@ -40,6 +43,8 @@ os.makedirs(wd + "/cls")
 aj = sorted(glob.glob(SDK + "/platforms/*/android.jar"))[0]
 run(
     "javac",
+    "-encoding",
+    "UTF-8",
     "-nowarn",
     "-source",
     "11",

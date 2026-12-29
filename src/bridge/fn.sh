@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # fn.sh <regex of symbol>: disassembles matching functions of Pixel's MCU firmware
 # Setup: unzip firmware/pixel5/x/vendor/apex/com.google.pixelwatchambient.apex, debugfs rdump apex_payload.img to x/, llvm-nm -S <elf> > sym.txt; run with that folder as $FWDIR.
 cd "$FWDIR" || exit 1

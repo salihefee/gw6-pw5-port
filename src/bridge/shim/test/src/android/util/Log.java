@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Salih Efe Ergür
+// SPDX-License-Identifier: GPL-3.0-only
+
 package android.util;
 public class Log {
     static int p(String l, String m, Throwable t) {

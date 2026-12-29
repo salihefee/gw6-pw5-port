@@ -1,4 +1,7 @@
 #!/usr/bin/python3 -I
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Builds the images of a target from the original firmware in one go. Never flashes and never touches a watch.
 usage: engine/build.py <target> <new work dir>      e.g. engine/build.py r930 build/from_original
 Every change is declared in targets/<target>/patches/NN-name/patch.toml; whatever differs from the originals and is not declared stops the build.

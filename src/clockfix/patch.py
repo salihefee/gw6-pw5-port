@@ -1,4 +1,7 @@
 #!/usr/bin/python3 -I
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """R930: the dimmed clock was one minute behind (HANDOFF 35.21). Pixel's face engine (libpele.google.so) asks before each picture whether a timer
 is overdue, but compares whole seconds. The clock's timer is due 5 ms after the minute and the picture comes 30-150 ms after it: same second,
 "not overdue", old minute. Both divisions by 1000 become divisions by 1, so milliseconds are compared. Usage: patch.py <original> <new file>"""

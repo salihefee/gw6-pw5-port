@@ -1,4 +1,7 @@
 #!/usr/bin/python3 -I
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Lists every entry of an ext4 image without root: path, mode, uid, gid, size, attributes incl. SELinux label, sha256 or link target. usage: ext4_ls.py <image>"""
 
 import sys, struct, hashlib, mmap

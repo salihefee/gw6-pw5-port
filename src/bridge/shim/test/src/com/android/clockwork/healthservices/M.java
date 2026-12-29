@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Salih Efe Ergür
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.android.clockwork.healthservices;
 
 /** Motion strength of a file with three numbers a line, for motion.py. */

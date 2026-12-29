@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Our Java calculation against Samsung's library: python3 -I -B compare.py <class dir> <seconds per worker>"""
 
 import sys, os, random, struct, subprocess, time, multiprocessing as mp, collections

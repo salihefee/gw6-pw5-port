@@ -86,5 +86,5 @@ Some calculations were written anew after studying how the original chip program
 
 ## License
 
-GNU General Public License, version 3 only ([LICENSE](LICENSE)). Parts from other projects keep their own licenses, see [THIRD_PARTY.md](THIRD_PARTY.md).
+Copyright (C) 2026 Salih Efe Ergür. GNU General Public License, version 3 only ([LICENSE](LICENSE)). Parts from other projects keep their own licenses, see [THIRD_PARTY.md](THIRD_PARTY.md).
 There is no warranty of any kind.

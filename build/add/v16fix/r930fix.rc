@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # SM-R930 port (v15): fixes that used to be started by hand.
 # Patched drivers over Samsung's files, before the classes hal and main start.
 on early-fs

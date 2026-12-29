@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 name = "Bluetooth audio through Samsung's sound chip"
 why = "Pixel's Bluetooth talks to the standard audio service; Samsung's driver has its own. Both run side by side (docs: src/bt_offload/src/wrap.c)."
 

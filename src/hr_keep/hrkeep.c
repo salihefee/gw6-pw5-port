@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Salih Efe Ergür
+// SPDX-License-Identifier: GPL-3.0-only
+
 // Keeps Samsung's low-power off-body detector (type 69659) on, which the heart rate sensor needs
 // (HANDOFF section 23). Runs until something it depends on restarts, then exits; init (or keep.sh
 // in the live test) starts it again:

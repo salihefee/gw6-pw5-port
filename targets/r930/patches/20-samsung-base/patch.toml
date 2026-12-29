@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 name = "What Samsung's vendor partition expects from the system"
 why = "Mount points, features, the old service manager and names of Samsung's drivers; security rules for our additions."
 

@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # Root, on the watch: shim version 8 (sends finished nights, zone minutes and cardio load by itself) Samsung's original sensor driver, and the night recorder. Checks first; anything wrong -> the version before, no recorder.
 # Pushed next to it: new.jar new_on.sh new_up.sh r930night auto.sh. Start detached: setsid sh install.sh </dev/null >/dev/null 2>&1 &   log: install.log, ends with FINISHED
 P=/data/local/tmp/r930shim

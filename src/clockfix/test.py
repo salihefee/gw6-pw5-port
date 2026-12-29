@@ -1,4 +1,7 @@
 #!/usr/bin/python3 -I
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Runs the machine code of hasOverdueTimers (0x1aeae4-0x1aeb68) from a library file. Only the calls out of it are replaced."""
 
 import sys, re, capstone

@@ -1,4 +1,7 @@
 #!/usr/bin/python3 -I
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Builds one of our overlays: a package without code that only sets Android resources.
 
 usage: overlay.py <folder> <new apk> <keystore> <aapt2> <apksigner> <android.jar> [framework-res.apk]

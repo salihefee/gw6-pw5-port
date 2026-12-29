@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Salih Efe Ergür
+// SPDX-License-Identifier: GPL-3.0-only
+
 // R930: records every sleep by itself and hands it to the shim (root, live test; HANDOFF 34.20).
 // Follows night.c, which recorded the first night.
 //   r930night <work dir> <hand-over dir>

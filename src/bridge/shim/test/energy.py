@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Runs the Pixel chip's own calorie counter (profile, resting energy, 1 s, 30 s and 60 s events, conversion to kcal) and compares it with R930Energy.
 usage: python3 -I energy.py <disassembly of mcu_wisteria_*_main.elf> <elf> <java class path> <work dir> [seed] [minutes] [single cases]"""
 

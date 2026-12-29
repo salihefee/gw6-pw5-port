@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 import socket, subprocess, sys, time
 
 # rsh.py <timeout> <command>: run one command in the watch's root shell (v12+: loopback only, through adb, with a token)

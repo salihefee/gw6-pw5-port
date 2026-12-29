@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # SM-R930 port: root shell behind the listener r930sh; init's mount namespace if possible
 exec 2>&1
 IFS= read -r k

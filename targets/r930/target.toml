@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # Samsung Galaxy Watch 6 40 mm (SM-R930) with the Pixel Watch 5 software. Folder names below are where this project keeps things today.
 time = 1735689600 # fixed time for everything written, so that two builds are equal
 

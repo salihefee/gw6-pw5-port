@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Shift IDisplayOffload 2.0 transaction codes 13..33 by +1 in Pixel's wear-service.jar.
 Samsung's HAL has an extra method (setAutoBrightnessConfiguration) at 13.
 usage: fix_displayoffload.py <in.jar> <out.jar> <dexdump>"""

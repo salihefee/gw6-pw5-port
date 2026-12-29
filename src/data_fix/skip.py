@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Android sparse image: zero blocks from KEEP on become "don't care", so the bootloader skips them as in Samsung's own image; zero runs below are cut to 1023 blocks (Samsung's biggest). usage: skip.py <in> <out>"""
 
 import struct, sys

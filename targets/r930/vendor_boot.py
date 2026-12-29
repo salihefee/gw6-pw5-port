@@ -1,4 +1,7 @@
 #!/usr/bin/python3 -I
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Samsung's vendor_boot with two more lines in the first-stage fstab: system_ext and product are mounted at boot.
 The new image is written over the start of Samsung's, whose signer trailer behind it must stay (download mode checks it).
 usage: vendor_boot.py <Samsung's vendor_boot.img> <new image>"""

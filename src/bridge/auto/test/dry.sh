@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # Rehearsal of install.sh on the laptop with stand-ins for the watch's commands. usage: dry.sh <new work dir>
 cd "$(dirname "$0")/.."
 W=$1

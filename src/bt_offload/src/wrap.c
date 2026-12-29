@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Salih Efe Ergür
+// SPDX-License-Identifier: GPL-3.0-only
+
 /* Loaded by Samsung's audio service as vendor.samsung.hardware.bluetooth.audio-impl.so.
  * Registers Samsung's provider (used by Samsung's audio driver), Pixel's generic provider, and in
  * front of the generic one a thin layer: A2DP offload sessions (type 2) go to Samsung's provider,

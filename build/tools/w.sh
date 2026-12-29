@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # Watch over home Wi-Fi. w.sh push <local...> <remote dir> | w.sh run <seconds> '<root command>'   (address: W=ip, default below)
 W=${W:-192.168.1.216}
 export R930_DEV=$W:5555

@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # Runs our library together with Samsung's real driver code in an ARM emulator. Only the chip side and system libraries are imitated.
 import struct, sys, subprocess, re
 from unicorn import *

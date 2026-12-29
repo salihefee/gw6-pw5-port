@@ -1,4 +1,7 @@
 #!/usr/bin/python3 -I
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Rebuilds the odm partition: stock files with their stock owner, mode and label, plus src/bt_offload/odm, src/sensor_xlate/odm and src/bridge/hub/odm. Needs no root (labels go in through a tar).
 usage: odm.py <new dir>   writes <new dir>/odm.img and checks it against stock"""
 

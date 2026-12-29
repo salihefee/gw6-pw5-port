@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Runs the Pixel chip's own machine code (zone minutes, cardio load, skin temperature) on random days and compares it with our Java code.
 usage: python3 -I pixel.py <firmware disassembly (llvm-objdump -d)> <firmware elf> <java class path> <work dir> [seed]"""
 

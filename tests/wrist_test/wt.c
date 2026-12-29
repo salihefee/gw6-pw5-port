@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Salih Efe Ergür
+// SPDX-License-Identifier: GPL-3.0-only
+
 // Test only: records Samsung's "wrist down" sensor (69655) and the tilt sensor (26) with the screen
 // state. Changes nothing, ends by itself.
 #include <android/looper.h>

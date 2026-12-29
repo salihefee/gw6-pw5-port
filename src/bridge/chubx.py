@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # Sensor chip firmware helper (firmware/samsung/chub/os_chub.bin, Thumb, base 0): python3 -I chubx.py ref <hex addr>... | dis <hex start> [count]
 import sys, struct, re
 from capstone import Cs, CS_ARCH_ARM, CS_MODE_THUMB, CS_MODE_MCLASS

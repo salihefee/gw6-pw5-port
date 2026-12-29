@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Our records read by Fitbit's own unpacking code: python3 -I -B records.py <class dir> <dir with Fit.class>"""
 
 import sys, os, struct, subprocess, random, statistics

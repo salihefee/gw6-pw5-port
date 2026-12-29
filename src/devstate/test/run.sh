@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # usage: run.sh <new work dir>
 cd "$(dirname "$0")"
 W=$1

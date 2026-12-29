@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # Builds and tests r930tag.apk. Usage: bash tests/nfc_test/build.sh <new work dir>
 set -e
 H=$(cd "$(dirname "$0")" && pwd)
@@ -6,11 +9,11 @@ W=$1
 mkdir "$W"
 B=~/Android/Sdk/build-tools/36.0.0
 J=$(ls -d ~/Android/Sdk/platforms/*/android.jar | sort -V | tail -1)
-javac -d $W/t $H/src/r930/tag/Tag.java $H/test/T.java
+javac -encoding UTF-8 -d $W/t $H/src/r930/tag/Tag.java $H/test/T.java
 java -cp $W/t r930.tag.T
 $B/aapt2 compile --dir $H/res -o $W/res.zip
 $B/aapt2 link -I $J --manifest $H/AndroidManifest.xml -o $W/a.apk $W/res.zip
-javac -nowarn -source 11 -target 11 -cp $J -d $W/c $H/src/r930/tag/*.java 2>&1 | grep -v warning || true
+javac -encoding UTF-8 -nowarn -source 11 -target 11 -cp $J -d $W/c $H/src/r930/tag/*.java 2>&1 | grep -v warning || true
 $B/d8 --min-api 30 --release --lib $J --output $W $W/c/r930/tag/*.class
 (
   cd $W

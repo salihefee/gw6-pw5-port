@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Salih Efe Ergür
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.android.clockwork.healthservices;
 
 import android.hardware.contexthub.ContextHubInfo;
@@ -35,7 +38,8 @@ import java.util.List;
  * program and passes on what Samsung's chip says (r930night.c, bedtime()). It lives in
  * system_server, next to the hub service that calls it: no process, no polling, no timer. What is
  * decided (settings, Bedtime set by hand, the question on waking) stays with Pixel's device
- * service. Copied from the program (mcu_wisteria_p1_1_main.elf, AutoBedtimeModeAlgorithm and
+ * service. Written anew to behave like that program (mcu_wisteria_p1_1_main.elf,
+ * AutoBedtimeModeAlgorithm and
  * ...AppManager): it reports changes only; "off" also when the watch is worn again after 30 s or
  * more; nothing about sleep while switched off; a report nobody has asked for yet is kept for the
  * first caller; the usual sleep time is received and not used. Its own waiting (asleep 18 of 20

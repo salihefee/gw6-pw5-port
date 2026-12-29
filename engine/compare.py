@@ -1,4 +1,7 @@
 #!/usr/bin/python3 -I
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Compares two builds file by file: contents, owner, mode, label. Text files that differ only in comments and blank lines are counted apart.
 usage: engine/compare.py <old build dir> <new build dir>"""
 

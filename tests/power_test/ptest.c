@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Salih Efe Ergür
+// SPDX-License-Identifier: GPL-3.0-only
+
 // R930: what do heart rate and blood oxygen cost? (HANDOFF 35.15). Root, live test, about 12
 // minutes on the wrist, off the charger.
 //   ptest check            only looks (service, wrist, charger, screen), changes nothing

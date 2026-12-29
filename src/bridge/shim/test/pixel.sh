@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # our Java against the Pixel's machine code, six random days at the same time: pixel.sh <disassembly> <elf> <class path> <work dir> [first seed]
 cd "$(dirname "$0")"
 mkdir -p "$4"

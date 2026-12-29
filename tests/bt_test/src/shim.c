@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Salih Efe Ergür
+// SPDX-License-Identifier: GPL-3.0-only
+
 /* libc++'s std::__1::__hash_memory(void const*, unsigned) (32-bit murmur2), missing in Samsung's
  * vendor libc++ */
 typedef unsigned u32;

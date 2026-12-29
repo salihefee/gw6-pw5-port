@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Salih Efe Ergür
+// SPDX-License-Identifier: GPL-3.0-only
+
 /* compile CIL like Android init's secilc: -m -M true -G -N -c 30 */
 #include <stdarg.h>
 #include <stdio.h>

@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Salih Efe Ergür
+// SPDX-License-Identifier: GPL-3.0-only
+
 // Laptop stand-in for the sensor chip, the battery and the clock (r930night.c with -DSIM). Time
 // runs SIM_SPEED times faster.
 //   SIM_FILE = scenario, one per line: "<second> <word> <number>"; SIM_REC = recording for "play"

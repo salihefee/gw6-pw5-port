@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Refuses commits with passwords, private data, firmware, big files or unformatted code (format.py). Names the place, never prints the value.
 Turn on once per clone: git config core.hooksPath .githooks        Check everything by hand: .githooks/pre-commit --all"""
 

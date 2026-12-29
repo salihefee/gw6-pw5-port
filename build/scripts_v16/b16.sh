@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # Builds v16 from v15 (system, system_ext) and v14 (product). usage: bash b16.sh <scratch dir>
 # The package has NO userdata and NO metadata: /data on the watch stays.
 set -e

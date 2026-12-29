@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Salih Efe Ergür
+// SPDX-License-Identifier: GPL-3.0-only
+
 // R930: tells the touch chip about the screen, as stock's SemInputDeviceManagerService does through
 // Samsung's sysinput service (HANDOFF A9, row 2).
 //   screen on:  2,1 -> driver opens the chip: wake-up command, set up again. A hung chip recovers

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """The project's code format, one standard formatter per language.
 
     C, C++, Java   clang-format   Android's style (.clang-format)

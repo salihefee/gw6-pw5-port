@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Salih Efe Ergür
+// SPDX-License-Identifier: GPL-3.0-only
+
 // Sensor translator (HANDOFF A9 point 1). Sits between Android's sensor service and Samsung's
 // driver sensors.default.so. Samsung reports "raised" on the tilt sensor (type 26, value 1) and
 // "turned away" on a sensor of its own (type 69655). Pixel software expects both on type 26: 1 =

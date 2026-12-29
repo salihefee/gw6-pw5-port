@@ -1,4 +1,7 @@
 #!/system/bin/sh
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # SM-R930 port (v16): boot fixes and debugging aids. Each job is a service of its own in r930dbg.rc, started by an event; none runs on after the boot.
 #   fw    answers "not found" for Samsung's optional Wi-Fi firmware until Android is up
 #   log   start-up log on the cache partition, bounded; ends with the boot (service "end")

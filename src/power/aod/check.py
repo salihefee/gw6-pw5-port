@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Compares two wear-service jars method by method, independent of index numbers, and checks that every reference from the helper resolves.
 usage: python3 -I check.py <old.jar> <new.jar> <build work dir>"""
 

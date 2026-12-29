@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 name = "Starting up on this watch"
 why = "Settings of Pixel's system that assume Pixel's hardware, and the files our start script puts over Samsung's."
 remove = [

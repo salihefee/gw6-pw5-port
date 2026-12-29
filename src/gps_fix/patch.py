@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # GPS driver: position time always from getSystemTimeNS() (boot clock) instead of the chip time conversion, which gives times in the future.
 import hashlib
 

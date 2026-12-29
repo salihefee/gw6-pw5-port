@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # tests of the shim source + build + reference check, in parallel
 X=${1:?usage: run.sh <work dir>}
 mkdir -p $X/sleep/c $X/sleep/o
@@ -11,8 +14,8 @@ cd $Q/src/bridge/shim # Q: the tree this script lies in, P: data
 rm -rf $X/tc3
 mkdir -p $X/tc3
 AJ=$(ls ~/Android/Sdk/platforms/*/android.jar | head -1) # after our stand-ins, for what R930State needs
-javac -source 11 -target 11 -nowarn -cp $AJ -d $X/tc3 java/com/android/clockwork/healthservices/*.java ../sleep/java/com/android/clockwork/healthservices/*.java ../spo2/java/com/android/clockwork/healthservices/*.java $(find test/src -name "*.java") $(find stubs -name "*.java" | grep -vE "SystemProperties|HealthService\.java|BackgroundThread") 2>&1 | grep -vE "^Note|warning"
-javac --release 11 -nowarn -d $X/sleep/c java/com/android/clockwork/healthservices/R930Heart.java $(find stubs/com/google -name "*.java") ../sleep/java/com/android/clockwork/healthservices/*.java ../sleep/test/*.java 2>&1 | grep -v "^Note"
+javac -encoding UTF-8 -source 11 -target 11 -nowarn -cp $AJ -d $X/tc3 java/com/android/clockwork/healthservices/*.java ../sleep/java/com/android/clockwork/healthservices/*.java ../spo2/java/com/android/clockwork/healthservices/*.java $(find test/src -name "*.java") $(find stubs -name "*.java" | grep -vE "SystemProperties|HealthService\.java|BackgroundThread") 2>&1 | grep -vE "^Note|warning"
+javac -encoding UTF-8 --release 11 -nowarn -d $X/sleep/c java/com/android/clockwork/healthservices/R930Heart.java $(find stubs/com/google -name "*.java") ../sleep/java/com/android/clockwork/healthservices/*.java ../sleep/test/*.java 2>&1 | grep -v "^Note"
 java -cp $X/sleep/c com.android.clockwork.healthservices.Sleep $P/logs/diag19/night/nd/n01.bin $X/sleep/o $P/logs/diag22/heart.txt
 (
   java -cp $X/tc3:$AJ com.android.clockwork.healthservices.T >$X/t.txt 2>&1
@@ -46,7 +49,7 @@ java -cp $X/sleep/c com.android.clockwork.healthservices.Sleep $P/logs/diag19/ni
 (
   rm -rf $X/tc4 $X/age
   mkdir -p $X/tc4 $X/age
-  javac --release 17 -nowarn -Xlint:-options -d $X/tc4 $(find test/state -name "*.java") java/com/android/clockwork/healthservices/R930State.java java/com/android/clockwork/healthservices/R930Age.java java/com/android/clockwork/healthservices/R930Heat.java 2>&1 | grep -v "^Note"
+  javac -encoding UTF-8 --release 17 -nowarn -Xlint:-options -d $X/tc4 $(find test/state -name "*.java") java/com/android/clockwork/healthservices/R930State.java java/com/android/clockwork/healthservices/R930Age.java java/com/android/clockwork/healthservices/R930Heat.java 2>&1 | grep -v "^Note"
   java -cp $X/tc4 com.android.clockwork.healthservices.A $X/age >$X/a.txt 2>&1
   grep -E "FAIL|Exception|passed" $X/a.txt
   java -cp $X/tc4 com.android.clockwork.healthservices.B $X/heat >$X/h.txt 2>&1
@@ -56,7 +59,7 @@ java -cp $X/sleep/c com.android.clockwork.healthservices.Sleep $P/logs/diag19/ni
 (
   rm -rf $X/tc5 $X/hub
   mkdir -p $X/tc5
-  javac --release 17 -nowarn -Xlint:-options -d $X/tc5 $(find test/hub stubs/android/hardware/contexthub -name "*.java") java/com/android/clockwork/healthservices/R930Hub.java 2>&1 | grep -v "^Note"
+  javac -encoding UTF-8 --release 17 -nowarn -Xlint:-options -d $X/tc5 $(find test/hub stubs/android/hardware/contexthub -name "*.java") java/com/android/clockwork/healthservices/R930Hub.java 2>&1 | grep -v "^Note"
   java -cp $X/tc5 com.android.clockwork.healthservices.H $X/hub >$X/hub.txt 2>&1
   grep -E "FAIL|Exception|passed" $X/hub.txt
 ) &

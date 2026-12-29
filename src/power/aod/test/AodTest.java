@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Salih Efe Ergür
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.android.clockwork.healthservices;
 import java.util.*;
 /** Runs R930Aod against a small model of the power manager, display and alarm clock. Time in ms. */

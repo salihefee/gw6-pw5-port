@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Salih Efe Ergür
+// SPDX-License-Identifier: GPL-3.0-only
+
 // stand-in for Android's properties: two of them, set by the test
 #include <pthread.h>
 #include <stdbool.h>

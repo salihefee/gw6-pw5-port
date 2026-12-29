@@ -1,4 +1,7 @@
 #!/usr/bin/python3 -I
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Lists an uncompressed EROFS image without root: path, type+mode, uid, gid, size, SELinux label, sha256 (files). usage: erofs_ls.py <image>"""
 
 import sys, struct, hashlib

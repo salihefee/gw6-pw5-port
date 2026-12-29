@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (C) 2026 Salih Efe Ergür
+# SPDX-License-Identifier: GPL-3.0-only
+
 # Laptop: lpm_guard of add/r930dbg.sh with stand-ins, eight cases. usage: lpm.sh <work dir>
 S=$(cd "$(dirname "$0")/../../add/v16fix" && pwd)/r930dbg.sh
 D=$1

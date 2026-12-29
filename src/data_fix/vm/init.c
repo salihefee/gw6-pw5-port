@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Salih Efe Ergür
+// SPDX-License-Identifier: GPL-3.0-only
+
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
